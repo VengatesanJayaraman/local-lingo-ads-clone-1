@@ -14,11 +14,10 @@ export function Navigation() {
       </div>
       
       <div className="flex items-center space-x-4">
-        <Button variant="ghost">Dashboard</Button>
-        <Button variant="ghost">My Ad Copies</Button>
-        <Button variant="ghost">Profile</Button>
+        <Button variant="ghost">Pricing</Button>
+        <Button variant="outline">Sign In</Button>
         <Button variant="default" className="bg-gradient-primary shadow-soft">
-          Sign In
+          Get Started
         </Button>
       </div>
     </nav>
