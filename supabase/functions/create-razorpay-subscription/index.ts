@@ -86,125 +86,53 @@ serve(async (req) => {
 
     const plan = PLANS[planType];
 
-    // Create Razorpay subscription
+    // Create Razorpay auth header
     const razorpayAuth = btoa(`${razorpayKeyId}:${razorpayKeySecret}`);
     
-    // First create a subscription plan in Razorpay (if needed)
-    const planResponse = await fetch('https://api.razorpay.com/v1/plans', {
+    // Generate short receipt (under 40 chars)
+    const timestamp = Date.now().toString().slice(-8); // Last 8 digits
+    const userIdShort = user.id.replace(/-/g, '').slice(-8); // Last 8 chars without dashes
+    const receipt = `rcpt_${timestamp}_${userIdShort}`; // Format: rcpt_12345678_abcd1234
+    
+    console.log('Generated receipt:', receipt, 'Length:', receipt.length);
+
+    // Create a simple Razorpay order (much more reliable than subscriptions)
+    const orderResponse = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: {
         'Authorization': `Basic ${razorpayAuth}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        period: plan.interval,
-        interval: 1,
-        item: {
-          name: plan.name,
-          amount: plan.amount,
-          currency: 'INR',
-          description: `${plan.credits} credits per month`
-        }
-      })
-    });
-
-    const razorpayPlan = await planResponse.json();
-    console.log('Razorpay plan response:', razorpayPlan);
-
-    if (!planResponse.ok) {
-      // Plan might already exist, try to create subscription anyway
-      console.log('Plan creation failed, proceeding with direct subscription');
-    }
-
-    // Create subscription
-    const subscriptionResponse = await fetch('https://api.razorpay.com/v1/subscriptions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${razorpayAuth}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        plan_id: razorpayPlan.id || `plan_${planType}_${Date.now()}`,
-        customer_notify: 1,
-        total_count: 12, // 12 months
+        amount: plan.amount,
+        currency: 'INR',
+        receipt: receipt,
         notes: {
           user_id: user.id,
           plan_type: planType,
-          credits: plan.credits.toString()
+          credits: plan.credits.toString(),
+          user_email: user.email
         }
       })
     });
 
-    const subscription = await subscriptionResponse.json();
-    console.log('Razorpay subscription response:', subscription);
+    const order = await orderResponse.json();
+    console.log('Razorpay order response:', order);
 
-    if (!subscriptionResponse.ok) {
-      // If subscription creation fails, create a simple payment order instead
-      const orderResponse = await fetch('https://api.razorpay.com/v1/orders', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Basic ${razorpayAuth}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          amount: plan.amount,
-          currency: 'INR',
-          receipt: `receipt_${user.id}_${Date.now()}`,
-          notes: {
-            user_id: user.id,
-            plan_type: planType,
-            credits: plan.credits.toString()
-          }
-        })
-      });
-
-      const order = await orderResponse.json();
-      console.log('Razorpay order response:', order);
-
-      if (!orderResponse.ok) {
-        throw new Error(`Razorpay order creation failed: ${order.error?.description}`);
-      }
-
-      // Store payment record in database
-      const supabaseService = createClient(supabaseUrl, supabaseServiceKey);
-      
-      const { error: insertError } = await supabaseService
-        .from('payments')
-        .insert({
-          user_id: user.id,
-          razorpay_order_id: order.id,
-          amount: plan.amount,
-          currency: 'INR',
-          status: 'pending',
-          plan_type: planType,
-          credits_purchased: plan.credits
-        });
-
-      if (insertError) {
-        console.error('Error storing payment record:', insertError);
-      }
-
-      return new Response(JSON.stringify({
-        success: true,
-        order_id: order.id,
-        amount: order.amount,
-        currency: order.currency,
-        razorpay_key_id: razorpayKeyId,
-        plan_type: planType,
-        credits: plan.credits
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!orderResponse.ok) {
+      const errorMsg = order.error?.description || 'Unknown Razorpay error';
+      console.error('Razorpay order creation failed:', errorMsg);
+      throw new Error(`Payment setup failed: ${errorMsg}`);
     }
 
-    // Store subscription record in database
+    // Store payment record in database
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey);
     
     const { error: insertError } = await supabaseService
       .from('payments')
       .insert({
         user_id: user.id,
-        razorpay_subscription_id: subscription.id,
+        razorpay_order_id: order.id,
         amount: plan.amount,
         currency: 'INR',
         status: 'pending',
@@ -214,17 +142,18 @@ serve(async (req) => {
 
     if (insertError) {
       console.error('Error storing payment record:', insertError);
+      // Don't fail the request if DB insert fails, payment can still proceed
     }
 
     return new Response(JSON.stringify({
       success: true,
-      subscription_id: subscription.id,
-      short_url: subscription.short_url,
-      amount: plan.amount,
-      currency: 'INR',
+      order_id: order.id,
+      amount: order.amount,
+      currency: order.currency,
       razorpay_key_id: razorpayKeyId,
       plan_type: planType,
-      credits: plan.credits
+      credits: plan.credits,
+      receipt: receipt
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
