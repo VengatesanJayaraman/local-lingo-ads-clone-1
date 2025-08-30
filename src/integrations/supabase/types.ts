@@ -173,6 +173,7 @@ export type Database = {
           razorpay_subscription_id: string | null
           started_at: string
           status: string
+          updated_at: string
           user_id: string
         }
         Insert: {
@@ -186,6 +187,7 @@ export type Database = {
           razorpay_subscription_id?: string | null
           started_at?: string
           status?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
@@ -199,6 +201,7 @@ export type Database = {
           razorpay_subscription_id?: string | null
           started_at?: string
           status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
