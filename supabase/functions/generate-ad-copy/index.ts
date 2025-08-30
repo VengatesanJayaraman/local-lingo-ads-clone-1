@@ -125,13 +125,33 @@ Platform-specific rules:
   - "primary_text" should be 1–3 sentences, persuasive, engaging, and can include local slang or emojis if appropriate.
   - "cta" must be short, action-oriented, and fit Facebook CTA styles (e.g., Visit Us Today, Call Now, Order Online).`;
 
+    // Get tone-specific instructions
+    const getToneInstructions = (tone: string) => {
+      switch (tone) {
+        case 'friendly':
+          return 'conversational, approachable, warm, like talking to a friend. Use everyday language and make it relatable.';
+        case 'funny-local':
+          return 'humorous with heavy local slang and colloquialisms. Include witty wordplay, local expressions, and culturally relevant humor.';
+        case 'trendy':
+          return 'modern, hip, youthful. Use current trends, contemporary language, and appeal to younger demographics.';
+        case 'professional':
+          return 'authoritative, credible, trustworthy. Build confidence and expertise while maintaining professionalism.';
+        case 'persuasive':
+          return 'direct, action-oriented, urgent. Create compelling calls-to-action and sense of urgency without being pushy.';
+        case 'emotional':
+          return 'heart-touching, emotionally connecting. Evoke feelings, create emotional resonance, and connect on a personal level.';
+        default:
+          return 'engaging and appropriate for the target audience.';
+      }
+    };
+
     let userPrompt = `Create a ${detectedLanguage} Facebook ad copy for the following business:
 
 Business: ${businessName}
 Service: ${service}
 Location: ${location}
 Target Audience: ${targetAudience}
-Tone: ${tone}`;
+Tone Style: ${tone}`;
 
     if (offer && offer.trim()) {
       userPrompt += `\nSpecial Offer: ${offer}`;
@@ -140,7 +160,7 @@ Tone: ${tone}`;
     userPrompt += `
 
 Instructions:
-- Tone should be ${tone}.
+- Tone should be ${getToneInstructions(tone)}
 - Include location-specific references for ${location}.
 - Write in ${detectedLanguage} language.
 - Optimize for Facebook's audience engagement style.

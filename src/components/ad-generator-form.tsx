@@ -47,7 +47,7 @@ export function AdGeneratorForm() {
       location: "",
       offer: "",
       targetAudience: "",
-      tone: "professional",
+      tone: "friendly",
       language: "English",
       framework: "AIDA",
     },
@@ -256,10 +256,12 @@ export function AdGeneratorForm() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="tapori">Tapori</SelectItem>
-                            <SelectItem value="polite">Polite</SelectItem>
-                            <SelectItem value="funny">Funny</SelectItem>
-                            <SelectItem value="professional">Professional</SelectItem>
+                            <SelectItem value="friendly">Friendly / Casual</SelectItem>
+                            <SelectItem value="funny-local">Funny / Local Slang Heavy</SelectItem>
+                            <SelectItem value="trendy">Trendy / Youthful</SelectItem>
+                            <SelectItem value="professional">Professional / Trustworthy</SelectItem>
+                            <SelectItem value="persuasive">Persuasive / Urgent</SelectItem>
+                            <SelectItem value="emotional">Emotional / Heart-touching</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
