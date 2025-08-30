@@ -142,7 +142,7 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
 
         <div className="mt-8 text-center">
           <Button
-            onClick={() => navigate('/my-ad-copies')}
+            onClick={() => navigate('/my-copies')}
             className="bg-gradient-primary shadow-accent"
           >
             View All Saved Copies
