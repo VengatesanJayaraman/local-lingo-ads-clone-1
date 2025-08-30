@@ -41,3 +41,15 @@ port = 54329
 [[edge_functions.functions]]
 name = "generate-ad-copy"
 verify_jwt = true
+
+[[edge_functions.functions]]
+name = "create-razorpay-subscription"
+verify_jwt = true
+
+[[edge_functions.functions]]
+name = "verify-razorpay-payment"
+verify_jwt = true
+
+[[edge_functions.functions]]
+name = "razorpay-webhook"
+verify_jwt = false

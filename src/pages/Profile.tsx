@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { User, Building, MapPin, CreditCard, Settings } from "lucide-react";
+import { SubscriptionManagement } from "@/components/subscription-management";
 
 const Profile = () => {
   return (
@@ -99,36 +100,7 @@ const Profile = () => {
           </Card>
 
           {/* Subscription & Credits */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-primary" />
-                Subscription & Credits
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div>
-                  <h4 className="font-medium">Current Plan</h4>
-                  <p className="text-sm text-muted-foreground">Free Plan - 20 credits included</p>
-                </div>
-                <Badge variant="secondary">Free</Badge>
-              </div>
-              
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div>
-                  <h4 className="font-medium">Available Credits</h4>
-                  <p className="text-sm text-muted-foreground">Credits remaining this month</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-primary">20</p>
-                  <p className="text-xs text-muted-foreground">of 20</p>
-                </div>
-              </div>
-              
-              <Button className="w-full">Upgrade Plan</Button>
-            </CardContent>
-          </Card>
+          <SubscriptionManagement />
 
           {/* Account Settings */}
           <Card>

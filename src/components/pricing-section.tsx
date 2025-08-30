@@ -4,9 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Check, Star, Zap } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export function PricingSection() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState<string | null>(null);
   const plans = [
     {
       name: "Free",
@@ -47,7 +52,7 @@ export function PricingSection() {
       name: "Premium",
       price: "₹499",
       period: "/month", 
-      credits: "Unlimited",
+      credits: "1000 credits",
       description: "For growing businesses",
       features: [
         "Unlimited generations",
@@ -64,6 +69,106 @@ export function PricingSection() {
       buttonVariant: "outline" as const
     }
   ];
+
+  const handlePlanSelection = async (planName: string) => {
+    // Free plan - redirect to auth or dashboard
+    if (planName === "Free") {
+      window.location.href = user ? "/dashboard" : "/auth";
+      return;
+    }
+
+    // Paid plans - require authentication
+    if (!user) {
+      window.location.href = "/auth";
+      return;
+    }
+
+    try {
+      setLoading(planName);
+      
+      // Call Razorpay subscription creation
+      const { data, error } = await supabase.functions.invoke('create-razorpay-subscription', {
+        body: { planType: planName.toLowerCase() }
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.success) {
+        // Handle different response types
+        if (data.short_url) {
+          // Subscription with direct URL
+          window.open(data.short_url, '_blank');
+        } else if (data.order_id) {
+          // One-time payment - initialize Razorpay checkout
+          const options = {
+            key: data.razorpay_key_id,
+            amount: data.amount,
+            currency: data.currency,
+            name: 'Local Lingo Ads',
+            description: `${planName} Plan - ${data.credits} credits`,
+            order_id: data.order_id,
+            handler: async function(response: any) {
+              // Verify payment
+              try {
+                const { error: verifyError } = await supabase.functions.invoke('verify-razorpay-payment', {
+                  body: {
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature
+                  }
+                });
+
+                if (verifyError) {
+                  throw verifyError;
+                }
+
+                toast({
+                  title: "Payment Successful!",
+                  description: `${data.credits} credits added to your account.`,
+                });
+
+                // Redirect to dashboard
+                window.location.href = "/dashboard";
+              } catch (verifyError) {
+                console.error('Payment verification failed:', verifyError);
+                toast({
+                  title: "Payment Verification Failed",
+                  description: "Please contact support if the issue persists.",
+                  variant: "destructive",
+                });
+              }
+            },
+            prefill: {
+              email: user.email,
+            },
+            theme: {
+              color: '#3B82F6'
+            }
+          };
+
+          // Load Razorpay script and open checkout
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = () => {
+            const razorpay = new (window as any).Razorpay(options);
+            razorpay.open();
+          };
+          document.body.appendChild(script);
+        }
+      }
+    } catch (error) {
+      console.error('Error creating subscription:', error);
+      toast({
+        title: "Payment Error",
+        description: "Failed to initiate payment. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(null);
+    }
+  };
 
   return (
     <section id="pricing" className="py-16 px-6">
@@ -117,11 +222,10 @@ export function PricingSection() {
                   variant={plan.buttonVariant}
                   className={`w-full ${plan.popular ? 'bg-gradient-primary shadow-soft' : ''}`}
                   size="lg"
-                  asChild
+                  onClick={() => handlePlanSelection(plan.name)}
+                  disabled={loading === plan.name}
                 >
-                  <Link to={user ? "/dashboard" : "/auth"}>
-                    {plan.buttonText}
-                  </Link>
+                  {loading === plan.name ? "Processing..." : plan.buttonText}
                 </Button>
               </CardContent>
             </Card>

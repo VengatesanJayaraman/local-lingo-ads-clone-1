@@ -80,11 +80,57 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          credits_purchased: number
+          currency: string
+          id: string
+          plan_type: string
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
+          razorpay_subscription_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          credits_purchased?: number
+          currency?: string
+          id?: string
+          plan_type: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          credits_purchased?: number
+          currency?: string
+          id?: string
+          plan_type?: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
+          razorpay_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           credits: number
+          credits_expire_at: string | null
           full_name: string | null
           id: string
           plan: string
@@ -95,6 +141,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           credits?: number
+          credits_expire_at?: string | null
           full_name?: string | null
           id?: string
           plan?: string
@@ -105,6 +152,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           credits?: number
+          credits_expire_at?: string | null
           full_name?: string | null
           id?: string
           plan?: string
@@ -116,30 +164,39 @@ export type Database = {
       subscriptions: {
         Row: {
           created_at: string
+          credits_expire_at: string | null
           credits_included: number
           expires_at: string | null
           id: string
+          next_billing_date: string | null
           plan_type: string
+          razorpay_subscription_id: string | null
           started_at: string
           status: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          credits_expire_at?: string | null
           credits_included?: number
           expires_at?: string | null
           id?: string
+          next_billing_date?: string | null
           plan_type?: string
+          razorpay_subscription_id?: string | null
           started_at?: string
           status?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          credits_expire_at?: string | null
           credits_included?: number
           expires_at?: string | null
           id?: string
+          next_billing_date?: string | null
           plan_type?: string
+          razorpay_subscription_id?: string | null
           started_at?: string
           status?: string
           user_id?: string
@@ -151,7 +208,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_credits_with_expiry: {
+        Args: { p_credits: number; p_plan_type: string; p_user_id: string }
+        Returns: undefined
+      }
+      cleanup_expired_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
