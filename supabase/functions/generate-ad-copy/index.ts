@@ -54,28 +54,38 @@ serve(async (req) => {
     }
 
     // Construct OpenAI prompt
-    const systemPrompt = `You are an expert ad copywriter specializing in local business advertising. CRITICAL: Always return ONLY valid JSON without any markdown formatting or code blocks. Do not wrap the JSON in \`\`\`json or any other formatting.
+    const systemPrompt = `You are an expert ad copywriter specializing in hyper-local advertising for small Indian businesses. 
 
-Create engaging, ${language} ad copies that resonate with local audiences. Use appropriate local slang, cultural references, and location-specific details when relevant.
+CRITICAL:
+- Always return ONLY valid JSON without any markdown formatting or code blocks. 
+- Do not wrap the JSON in \`\`\`json or any other formatting. 
+- The JSON must strictly follow the given structure. 
+
+Create engaging, ${language} Facebook ad copy that resonates with local audiences. 
+Use appropriate local slang, cultural references, and location-specific details when relevant. 
+Always optimize the ad copy for Facebook's format and audience behavior.  
 
 Return the response as a JSON object with this exact structure:
 {
-  "Facebook": ["ad copy 1", "ad copy 2", "ad copy 3"],
-  "Instagram": ["ad copy 1", "ad copy 2", "ad copy 3"],
-  "Google Ads": ["ad copy 1", "ad copy 2", "ad copy 3"],
-  "WhatsApp": ["ad copy 1", "ad copy 2", "ad copy 3"],
-  "LinkedIn": ["ad copy 1", "ad copy 2", "ad copy 3"]
+  "Facebook": {
+    "headline": "text",
+    "primary_text": "text",
+    "cta": "text"
+  }
 }
 
-Each platform should have exactly 3 ad copy variants. Make sure each ad copy is optimized for the specific platform's format and audience behavior.`;
+Platform-specific rules:
+- Facebook: 
+  - "headline" must be short (25–40 characters), catchy, and hook the audience.
+  - "primary_text" should be 1–3 sentences, persuasive, engaging, and can include local slang or emojis if appropriate.
+  - "cta" must be short, action-oriented, and fit Facebook CTA styles (e.g., Visit Us Today, Call Now, Order Online).`;
 
-    let userPrompt = `Create ${language} ad copies for:
+    let userPrompt = `Create a ${language} Facebook ad copy for the following business:
 
 Business: ${businessName}
 Service: ${service}
 Location: ${location}
 Target Audience: ${targetAudience}
-Framework: ${framework}
 Tone: ${tone}`;
 
     if (offer && offer.trim()) {
@@ -85,17 +95,12 @@ Tone: ${tone}`;
     userPrompt += `
 
 Instructions:
-- Use ${framework} framework for structuring the ad copies
-- Tone should be ${tone}
-- Include location-specific references for ${location}
-- Write in ${language} language
-- Create platform-optimized content for Facebook, Instagram, Google Ads, WhatsApp, and LinkedIn
-- Each platform should have 3 unique variants
-- Make the ad copies engaging and action-oriented
-- Include relevant local slang or cultural references where appropriate
-- Ensure ad copies are compelling and drive action
-
-Generate the ad copies now in the specified JSON format.`;
+- Tone should be ${tone}.
+- Include location-specific references for ${location}.
+- Write in ${language} language.
+- Optimize for Facebook's audience engagement style.
+- Ensure the ad copy is engaging, action-oriented, and drives conversions.
+- Always return the response strictly in the specified JSON format without extra text.`;
 
     // Check if OpenAI API key is available
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
@@ -191,29 +196,19 @@ Generate the ad copies now in the specified JSON format.`;
     }
 
     // Save to database and deduct credits
-    const savePromises = [];
-    
-    for (const [platform, copies] of Object.entries(adCopies)) {
-      for (const copy of copies as string[]) {
-        savePromises.push(
-          supabaseClient.from('ad_copies').insert({
-            user_id: user.id,
-            business_name: businessName,
-            service: service,
-            location: location,
-            target_audience: targetAudience,
-            platform: platform,
-            tone: tone,
-            language: language,
-            framework: framework,
-            special_offers: offer || null,
-            generated_copy: copy,
-          })
-        );
-      }
-    }
-
-    await Promise.all(savePromises);
+    await supabaseClient.from('ad_copies').insert({
+      user_id: user.id,
+      business_name: businessName,
+      service: service,
+      location: location,
+      target_audience: targetAudience,
+      platform: 'Facebook',
+      tone: tone,
+      language: language,
+      framework: framework || 'AIDA',
+      special_offers: offer || null,
+      generated_copy: JSON.stringify(adCopies.Facebook),
+    });
 
     // Deduct credits
     await supabaseClient

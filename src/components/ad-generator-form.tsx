@@ -32,7 +32,7 @@ const formSchema = z.object({
 export function AdGeneratorForm() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResults, setGeneratedResults] = useState<{
-    adCopies: Record<string, string[]>;
+    adCopies: { Facebook: { headline: string; primary_text: string; cta: string } };
     remainingCredits: number;
   } | null>(null);
   const { toast } = useToast();

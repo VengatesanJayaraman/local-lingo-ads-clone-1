@@ -153,7 +153,17 @@ const MyAdCopies = () => {
                       </p>
                       
                       <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-                        {copy.generated_copy.substring(0, 150)}...
+                        {(() => {
+                          try {
+                            const parsed = JSON.parse(copy.generated_copy);
+                            if (parsed.headline) {
+                              return `${parsed.headline} - ${parsed.primary_text.substring(0, 100)}...`;
+                            }
+                            return copy.generated_copy.substring(0, 150) + "...";
+                          } catch {
+                            return copy.generated_copy.substring(0, 150) + "...";
+                          }
+                        })()}
                       </div>
                     </div>
                     

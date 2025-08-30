@@ -6,8 +6,14 @@ import { Copy, Check, Download, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
+interface FacebookAd {
+  headline: string;
+  primary_text: string;
+  cta: string;
+}
+
 interface AdCopyResultsProps {
-  adCopies: Record<string, string[]>;
+  adCopies: { Facebook: FacebookAd };
   remainingCredits: number;
 }
 
@@ -43,24 +49,20 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
   };
 
   const exportAllCopies = () => {
-    let exportText = "Generated Ad Copies\n\n";
+    const facebookAd = adCopies.Facebook;
+    let exportText = "Generated Facebook Ad Copy\n\n";
     
-    Object.entries(adCopies).forEach(([platform, copies]) => {
-      exportText += `${platform.toUpperCase()}\n`;
-      exportText += "=".repeat(platform.length + 10) + "\n\n";
-      
-      copies.forEach((copy, index) => {
-        exportText += `${index + 1}. ${copy}\n\n`;
-      });
-      
-      exportText += "\n";
-    });
+    exportText += "FACEBOOK AD\n";
+    exportText += "====================\n\n";
+    exportText += `Headline: ${facebookAd.headline}\n\n`;
+    exportText += `Primary Text: ${facebookAd.primary_text}\n\n`;
+    exportText += `Call to Action: ${facebookAd.cta}\n\n`;
 
     const blob = new Blob([exportText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ad-copies.txt';
+    a.download = 'facebook-ad-copy.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -68,7 +70,7 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
 
     toast({
       title: "Exported!",
-      description: "Ad copies exported successfully",
+      description: "Facebook ad copy exported successfully",
     });
   };
 
@@ -102,42 +104,88 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
         </div>
 
         <div className="grid gap-6">
-          {Object.entries(adCopies).map(([platform, copies]) => (
-            <Card key={platform} className="shadow-accent">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Badge variant="default">{platform}</Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {copies.length} variants
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4">
-                  {copies.map((copy, index) => (
-                    <div
-                      key={index}
-                      className="p-4 bg-background rounded-lg border relative group"
-                    >
-                      <p className="text-sm leading-relaxed pr-12">{copy}</p>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => copyToClipboard(copy)}
-                      >
-                        {copiedTexts.has(copy) ? (
-                          <Check className="w-4 h-4 text-green-600" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </Button>
-                    </div>
-                  ))}
+          <Card className="shadow-accent">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Badge variant="default">Facebook</Badge>
+                <span className="text-sm text-muted-foreground">
+                  Complete Ad Copy
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-6">
+                {/* Headline */}
+                <div className="p-4 bg-background rounded-lg border relative group">
+                  <div className="mb-2">
+                    <Badge variant="outline" className="mb-2">Headline</Badge>
+                    <span className="text-xs text-muted-foreground ml-2">
+                      ({adCopies.Facebook.headline.length} characters)
+                    </span>
+                  </div>
+                  <p className="text-lg font-semibold leading-relaxed pr-12">{adCopies.Facebook.headline}</p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => copyToClipboard(adCopies.Facebook.headline)}
+                  >
+                    {copiedTexts.has(adCopies.Facebook.headline) ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+
+                {/* Primary Text */}
+                <div className="p-4 bg-background rounded-lg border relative group">
+                  <div className="mb-2">
+                    <Badge variant="outline" className="mb-2">Primary Text</Badge>
+                    <span className="text-xs text-muted-foreground ml-2">
+                      ({adCopies.Facebook.primary_text.length} characters)
+                    </span>
+                  </div>
+                  <p className="text-sm leading-relaxed pr-12">{adCopies.Facebook.primary_text}</p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => copyToClipboard(adCopies.Facebook.primary_text)}
+                  >
+                    {copiedTexts.has(adCopies.Facebook.primary_text) ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+
+                {/* Call to Action */}
+                <div className="p-4 bg-background rounded-lg border relative group">
+                  <div className="mb-2">
+                    <Badge variant="outline" className="mb-2">Call to Action</Badge>
+                    <span className="text-xs text-muted-foreground ml-2">
+                      ({adCopies.Facebook.cta.length} characters)
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium leading-relaxed pr-12">{adCopies.Facebook.cta}</p>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => copyToClipboard(adCopies.Facebook.cta)}
+                  >
+                    {copiedTexts.has(adCopies.Facebook.cta) ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="mt-8 text-center">
