@@ -199,7 +199,14 @@ Call to Action: ${facebookAd.cta}`;
       <div className="container mx-auto px-6 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-bold">{adCopy.business_name} - Facebook Ad</h1>
+            <p className="text-muted-foreground">
+              Created on {new Date(adCopy.created_at).toLocaleDateString()}
+            </p>
+          </div>
+          
+          <div className="flex gap-2">
             <Button 
               variant="outline" 
               onClick={() => navigate('/my-copies')}
@@ -208,15 +215,6 @@ Call to Action: ${facebookAd.cta}`;
               <ArrowLeft className="w-4 h-4" />
               Back to My Copies
             </Button>
-            <div>
-              <h1 className="text-3xl font-bold">{adCopy.business_name} - Facebook Ad</h1>
-              <p className="text-muted-foreground">
-                Created on {new Date(adCopy.created_at).toLocaleDateString()}
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex gap-2">
             <Button variant="outline" onClick={exportAdCopy}>
               <Download className="w-4 h-4 mr-2" />
               Export
@@ -228,16 +226,14 @@ Call to Action: ${facebookAd.cta}`;
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* Facebook Ad Preview */}
           <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold mb-4">Facebook Ad Preview</h2>
-              <FacebookAdPreview 
-                adCopy={facebookAd} 
-                businessName={adCopy.business_name} 
-              />
-            </div>
+            <h2 className="text-2xl font-bold mb-4">Facebook Ad Preview</h2>
+            <FacebookAdPreview 
+              adCopy={facebookAd} 
+              businessName={adCopy.business_name} 
+            />
           </div>
 
           {/* Ad Details - Main Section */}
@@ -326,58 +322,58 @@ Call to Action: ${facebookAd.cta}`;
               </CardContent>
             </Card>
 
-            {/* Campaign Information - Secondary Section */}
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold text-muted-foreground">
-                  Campaign Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <h4 className="font-medium text-sm text-muted-foreground mb-1">Business Name</h4>
-                    <p className="text-sm font-medium">{adCopy.business_name}</p>
-                  </div>
-                  
-                  <div>
-                    <h4 className="font-medium text-sm text-muted-foreground mb-1">Service/Product</h4>
-                    <p className="text-sm">{adCopy.service}</p>
-                  </div>
-                  
-                  <div>
-                    <h4 className="font-medium text-sm text-muted-foreground mb-1">Target Audience</h4>
-                    <p className="text-sm">{adCopy.target_audience}</p>
-                  </div>
-                  
-                  <div>
-                    <h4 className="font-medium text-sm text-muted-foreground mb-1">Tone</h4>
-                    <Badge variant="outline" className="text-xs">{adCopy.tone}</Badge>
-                  </div>
-                  
-                  {adCopy.location && (
-                    <div>
-                      <h4 className="font-medium text-sm text-muted-foreground mb-1">Location</h4>
-                      <p className="text-sm">{adCopy.location}</p>
-                    </div>
-                  )}
-                  
-                  {adCopy.framework && (
-                    <div>
-                      <h4 className="font-medium text-sm text-muted-foreground mb-1">Framework</h4>
-                      <Badge variant="outline" className="text-xs">{adCopy.framework}</Badge>
-                    </div>
-                  )}
+            {/* Campaign Information - Tag Style */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-muted-foreground">Campaign Information</h3>
+              
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="bg-background">
+                    <span className="text-xs text-muted-foreground mr-1">Business:</span>
+                    {adCopy.business_name}
+                  </Badge>
+                  <Badge variant="outline" className="bg-background">
+                    <span className="text-xs text-muted-foreground mr-1">Service:</span>
+                    {adCopy.service}
+                  </Badge>
                 </div>
                 
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="bg-background">
+                    <span className="text-xs text-muted-foreground mr-1">Audience:</span>
+                    {adCopy.target_audience}
+                  </Badge>
+                  <Badge variant="outline" className="bg-background">
+                    <span className="text-xs text-muted-foreground mr-1">Tone:</span>
+                    {adCopy.tone}
+                  </Badge>
+                </div>
+                
+                {(adCopy.location || adCopy.framework) && (
+                  <div className="flex flex-wrap gap-2">
+                    {adCopy.location && (
+                      <Badge variant="outline" className="bg-background">
+                        <span className="text-xs text-muted-foreground mr-1">Location:</span>
+                        {adCopy.location}
+                      </Badge>
+                    )}
+                    {adCopy.framework && (
+                      <Badge variant="outline" className="bg-background">
+                        <span className="text-xs text-muted-foreground mr-1">Framework:</span>
+                        {adCopy.framework}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+                
                 {adCopy.special_offers && (
-                  <div className="pt-2 border-t">
-                    <h4 className="font-medium text-sm text-muted-foreground mb-2">Special Offers</h4>
+                  <div className="mt-3 pt-3 border-t border-border/50">
+                    <p className="text-xs text-muted-foreground mb-1">Special Offers:</p>
                     <p className="text-sm bg-muted/30 p-2 rounded-md">{adCopy.special_offers}</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>
