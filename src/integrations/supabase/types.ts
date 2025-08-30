@@ -128,33 +128,45 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          business_name: string | null
+          business_type: string | null
+          city: string | null
           created_at: string
           credits: number
           credits_expire_at: string | null
           full_name: string | null
           id: string
+          locality: string | null
           plan: string
           updated_at: string
           user_id: string
         }
         Insert: {
           avatar_url?: string | null
+          business_name?: string | null
+          business_type?: string | null
+          city?: string | null
           created_at?: string
           credits?: number
           credits_expire_at?: string | null
           full_name?: string | null
           id?: string
+          locality?: string | null
           plan?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_url?: string | null
+          business_name?: string | null
+          business_type?: string | null
+          city?: string | null
           created_at?: string
           credits?: number
           credits_expire_at?: string | null
           full_name?: string | null
           id?: string
+          locality?: string | null
           plan?: string
           updated_at?: string
           user_id?: string

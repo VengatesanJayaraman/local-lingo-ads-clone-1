@@ -7,8 +7,110 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { User, Building, MapPin, CreditCard, Settings } from "lucide-react";
 import { SubscriptionManagement } from "@/components/subscription-management";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const Profile = () => {
+  const { user } = useAuth();
+  const { profile, loading, updateProfile } = useUserProfile();
+  const { toast } = useToast();
+  const [saving, setSaving] = useState(false);
+
+  const handlePersonalInfoUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!profile) return;
+
+    setSaving(true);
+    const formData = new FormData(e.currentTarget);
+    const fullName = formData.get('name') as string;
+
+    const success = await updateProfile({ full_name: fullName });
+    
+    if (success) {
+      toast({
+        title: "Success",
+        description: "Personal information updated successfully",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Failed to update personal information",
+        variant: "destructive",
+      });
+    }
+    setSaving(false);
+  };
+
+  const handleBusinessInfoUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!profile) return;
+
+    setSaving(true);
+    const formData = new FormData(e.currentTarget);
+    const businessName = formData.get('business-name') as string;
+    const businessType = formData.get('business-type') as string;
+
+    const success = await updateProfile({ 
+      business_name: businessName,
+      business_type: businessType 
+    });
+    
+    if (success) {
+      toast({
+        title: "Success",
+        description: "Business information updated successfully",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Failed to update business information",
+        variant: "destructive",
+      });
+    }
+    setSaving(false);
+  };
+
+  const handleLocationUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!profile) return;
+
+    setSaving(true);
+    const formData = new FormData(e.currentTarget);
+    const city = formData.get('city') as string;
+    const locality = formData.get('locality') as string;
+
+    const success = await updateProfile({ 
+      city: city,
+      locality: locality 
+    });
+    
+    if (success) {
+      toast({
+        title: "Success",
+        description: "Location settings updated successfully",
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Failed to update location settings",
+        variant: "destructive",
+      });
+    }
+    setSaving(false);
+  };
+
+  if (loading) {
+    return (
+      <AuthenticatedLayout>
+        <div className="container mx-auto px-6 py-8 max-w-4xl">
+          <div className="text-center">Loading profile...</div>
+        </div>
+      </AuthenticatedLayout>
+    );
+  }
+
   return (
     <AuthenticatedLayout>
       <div className="container mx-auto px-6 py-8 max-w-4xl">
@@ -27,17 +129,31 @@ const Profile = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" defaultValue="John Doe" />
+              <form onSubmit={handlePersonalInfoUpdate} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input 
+                      id="name" 
+                      name="name"
+                      defaultValue={profile?.full_name || ""} 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      value={user?.email || ""} 
+                      disabled
+                      className="bg-muted"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" defaultValue="john@example.com" />
-                </div>
-              </div>
-              <Button>Update Personal Info</Button>
+                <Button type="submit" disabled={saving}>
+                  {saving ? "Updating..." : "Update Personal Info"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
 
@@ -50,29 +166,40 @@ const Profile = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="business-name">Business Name</Label>
-                  <Input id="business-name" defaultValue="My Local Business" />
+              <form onSubmit={handleBusinessInfoUpdate} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="business-name">Business Name</Label>
+                    <Input 
+                      id="business-name" 
+                      name="business-name"
+                      defaultValue={profile?.business_name || ""} 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="business-type">Business Type</Label>
+                    <Select 
+                      name="business-type"
+                      defaultValue={profile?.business_type || ""}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select business type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="restaurant">Restaurant</SelectItem>
+                        <SelectItem value="retail">Retail Store</SelectItem>
+                        <SelectItem value="service">Service Business</SelectItem>
+                        <SelectItem value="healthcare">Healthcare</SelectItem>
+                        <SelectItem value="education">Education</SelectItem>
+                        <SelectItem value="real-estate">Real Estate</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="business-type">Business Type</Label>
-                  <Select defaultValue="restaurant">
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="restaurant">Restaurant</SelectItem>
-                      <SelectItem value="retail">Retail Store</SelectItem>
-                      <SelectItem value="service">Service Business</SelectItem>
-                      <SelectItem value="healthcare">Healthcare</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="real-estate">Real Estate</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <Button>Update Business Info</Button>
+                <Button type="submit" disabled={saving}>
+                  {saving ? "Updating..." : "Update Business Info"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
 
@@ -85,17 +212,29 @@ const Profile = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="city">City</Label>
-                  <Input id="city" defaultValue="Mumbai" />
+              <form onSubmit={handleLocationUpdate} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="city">City</Label>
+                    <Input 
+                      id="city" 
+                      name="city"
+                      defaultValue={profile?.city || ""} 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="locality">Locality</Label>
+                    <Input 
+                      id="locality" 
+                      name="locality"
+                      defaultValue={profile?.locality || ""} 
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="locality">Locality</Label>
-                  <Input id="locality" defaultValue="Andheri West" />
-                </div>
-              </div>
-              <Button>Update Location</Button>
+                <Button type="submit" disabled={saving}>
+                  {saving ? "Updating..." : "Update Location"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
 

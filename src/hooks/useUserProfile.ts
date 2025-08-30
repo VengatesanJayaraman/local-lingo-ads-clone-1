@@ -10,6 +10,10 @@ interface UserProfile {
   credits: number;
   plan: string;
   credits_expire_at: string | null;
+  business_name: string | null;
+  business_type: string | null;
+  city: string | null;
+  locality: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -93,10 +97,34 @@ export function useUserProfile() {
     }
   };
 
+  const updateProfile = async (updates: Partial<UserProfile>) => {
+    if (!user || !profile) return false;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          ...updates,
+          updated_at: new Date().toISOString()
+        })
+        .eq('user_id', user.id);
+
+      if (!error) {
+        setProfile({ ...profile, ...updates });
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      return false;
+    }
+  };
+
   return {
     profile,
     loading,
     fetchProfile,
     updateCredits,
+    updateProfile,
   };
 }
