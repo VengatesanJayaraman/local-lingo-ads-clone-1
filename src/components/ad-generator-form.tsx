@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Sparkles, CreditCard, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { AdCopyResults } from "./ad-copy-results";
 
@@ -42,6 +43,7 @@ export function AdGeneratorForm() {
   } | null>(null);
   const { toast } = useToast();
   const { profile, updateCredits } = useUserProfile();
+  const { user, session } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,6 +75,16 @@ export function AdGeneratorForm() {
   ];
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    // Check if user is authenticated
+    if (!user || !session) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to generate ad copy.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!profile || profile.credits < 1) {
       toast({
         title: "Insufficient Credits",
@@ -84,11 +96,24 @@ export function AdGeneratorForm() {
 
     setIsGenerating(true);
     try {
+      // Refresh session to ensure we have a valid token
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !sessionData.session) {
+        throw new Error("Session expired. Please log in again.");
+      }
+
+      console.log("User authenticated:", user.id);
+      console.log("Session valid:", !!sessionData.session.access_token);
+
       const { data, error } = await supabase.functions.invoke('generate-ad-copy', {
         body: values,
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error("Edge function error:", error);
+        throw error;
+      }
 
       if (data.success) {
         setGeneratedResults({
@@ -104,11 +129,24 @@ export function AdGeneratorForm() {
         throw new Error(data.error || 'Failed to generate ad copy');
       }
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to generate ad copy",
-        variant: "destructive",
-      });
+      console.error("Ad generation error:", error);
+      
+      // Handle specific authorization errors
+      if (error.message?.includes("Missing authorization header") || 
+          error.message?.includes("Unauthorized") ||
+          error.code === 401) {
+        toast({
+          title: "Authentication Error",
+          description: "Your session has expired. Please refresh the page and try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to generate ad copy",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsGenerating(false);
     }
