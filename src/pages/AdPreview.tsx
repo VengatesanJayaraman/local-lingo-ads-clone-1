@@ -236,87 +236,111 @@ Call to Action: ${facebookAd.cta}`;
             />
           </div>
 
-          {/* Ad Details - Main Section */}
+          {/* Ad Copy Details - Main Section */}
           <div className="space-y-6">
-            {/* Ad Details - Highlighted Section */}
-            <Card className="border-2 border-accent/20 bg-gradient-to-br from-accent/5 to-primary/5">
+            {/* Ad Copy Details - Highlighted Section */}
+            <Card>
               <CardHeader className="pb-4">
-                <CardTitle className="text-2xl font-bold flex items-center gap-3">
-                  Ad Details
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                    {adCopy.platform}
+                <div className="flex items-center gap-3">
+                  <Badge variant="default" className="bg-orange-500 hover:bg-orange-600 text-white">
+                    Facebook
                   </Badge>
-                </CardTitle>
+                  <CardTitle className="text-xl font-semibold text-muted-foreground">
+                    Ad Copy Details
+                  </CardTitle>
+                </div>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Headline */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-foreground">Headline</h4>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {facebookAd.headline.length}/40 chars
+                      <span className="text-sm text-muted-foreground">
+                        {facebookAd.headline.length}/40 characters
                       </span>
                       <Button 
                         size="sm" 
                         variant="outline"
-                        onClick={() => navigator.clipboard.writeText(facebookAd.headline)}
-                        className="h-7 px-2"
+                        onClick={() => {
+                          navigator.clipboard.writeText(facebookAd.headline);
+                          toast({
+                            title: "Copied!",
+                            description: "Headline copied to clipboard",
+                          });
+                        }}
+                        className="h-8 w-8 p-0"
                       >
-                        Copy
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
                       </Button>
                     </div>
                   </div>
-                  <div className="p-3 bg-muted/50 rounded-md border">
+                  <div className="p-4 bg-muted/30 rounded-md border-l-4 border-orange-500">
                     <p className="text-sm font-medium">{facebookAd.headline}</p>
                   </div>
                 </div>
 
                 {/* Primary Text */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-foreground">Primary Text</h4>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {facebookAd.primary_text.length}/125 chars
+                      <span className="text-sm text-muted-foreground">
+                        {facebookAd.primary_text.length}/125 characters
                       </span>
                       <Button 
                         size="sm" 
                         variant="outline"
-                        onClick={() => navigator.clipboard.writeText(facebookAd.primary_text)}
-                        className="h-7 px-2"
+                        onClick={() => {
+                          navigator.clipboard.writeText(facebookAd.primary_text);
+                          toast({
+                            title: "Copied!",
+                            description: "Primary text copied to clipboard",
+                          });
+                        }}
+                        className="h-8 w-8 p-0"
                       >
-                        Copy
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
                       </Button>
                     </div>
                   </div>
-                  <div className="p-3 bg-muted/50 rounded-md border">
-                    <p className="text-sm">{facebookAd.primary_text}</p>
+                  <div className="p-4 bg-muted/30 rounded-md border-l-4 border-red-500">
+                    <p className="text-sm leading-relaxed">{facebookAd.primary_text}</p>
                   </div>
                 </div>
 
                 {/* Call to Action */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-foreground">Call to Action</h4>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {facebookAd.cta.length}/20 chars
+                      <span className="text-sm text-muted-foreground">
+                        {facebookAd.cta.length}/20 characters
                       </span>
                       <Button 
                         size="sm" 
                         variant="outline"
-                        onClick={() => navigator.clipboard.writeText(facebookAd.cta)}
-                        className="h-7 px-2"
+                        onClick={() => {
+                          navigator.clipboard.writeText(facebookAd.cta);
+                          toast({
+                            title: "Copied!",
+                            description: "Call to action copied to clipboard",
+                          });
+                        }}
+                        className="h-8 w-8 p-0"
                       >
-                        Copy
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
                       </Button>
                     </div>
                   </div>
-                  <div className="p-3 bg-muted/50 rounded-md border">
-                    <Badge variant="default" className="bg-primary text-primary-foreground">
-                      {facebookAd.cta}
-                    </Badge>
+                  <div className="p-4 bg-muted/30 rounded-md border-l-4 border-orange-500">
+                    <p className="text-sm font-medium">{facebookAd.cta}</p>
                   </div>
                 </div>
               </CardContent>
