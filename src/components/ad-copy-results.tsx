@@ -126,7 +126,21 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
                   {/* Headline Stats */}
                   <div className="p-3 bg-muted/20 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
-                      <Badge variant="outline" className="text-xs">Headline</Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">Headline</Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyToClipboard(adCopies.Facebook.headline)}
+                          className="h-6 w-6 p-0"
+                        >
+                          {copiedTexts.has(adCopies.Facebook.headline) ? (
+                            <Check className="w-3 h-3 text-green-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                        </Button>
+                      </div>
                       <span className="text-xs text-muted-foreground">
                         {adCopies.Facebook.headline.length}/40 characters
                       </span>
@@ -148,7 +162,21 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
                   {/* Primary Text Stats */}
                   <div className="p-3 bg-muted/20 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
-                      <Badge variant="outline" className="text-xs">Primary Text</Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">Primary Text</Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyToClipboard(adCopies.Facebook.primary_text)}
+                          className="h-6 w-6 p-0"
+                        >
+                          {copiedTexts.has(adCopies.Facebook.primary_text) ? (
+                            <Check className="w-3 h-3 text-green-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                        </Button>
+                      </div>
                       <span className="text-xs text-muted-foreground">
                         {adCopies.Facebook.primary_text.length}/125 characters
                       </span>
@@ -170,7 +198,21 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
                   {/* CTA Stats */}
                   <div className="p-3 bg-muted/20 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
-                      <Badge variant="outline" className="text-xs">Call to Action</Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">Call to Action</Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyToClipboard(adCopies.Facebook.cta)}
+                          className="h-6 w-6 p-0"
+                        >
+                          {copiedTexts.has(adCopies.Facebook.cta) ? (
+                            <Check className="w-3 h-3 text-green-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                        </Button>
+                      </div>
                       <span className="text-xs text-muted-foreground">
                         {adCopies.Facebook.cta.length}/20 characters
                       </span>
@@ -187,46 +229,6 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
                         }}
                       />
                     </div>
-                  </div>
-
-                  {/* Individual Copy Buttons */}
-                  <div className="grid grid-cols-3 gap-2 mt-4">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyToClipboard(adCopies.Facebook.headline)}
-                      className="text-xs"
-                    >
-                      {copiedTexts.has(adCopies.Facebook.headline) ? (
-                        <Check className="w-3 h-3" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyToClipboard(adCopies.Facebook.primary_text)}
-                      className="text-xs"
-                    >
-                      {copiedTexts.has(adCopies.Facebook.primary_text) ? (
-                        <Check className="w-3 h-3" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => copyToClipboard(adCopies.Facebook.cta)}
-                      className="text-xs"
-                    >
-                      {copiedTexts.has(adCopies.Facebook.cta) ? (
-                        <Check className="w-3 h-3" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                    </Button>
                   </div>
                 </div>
               </CardContent>
