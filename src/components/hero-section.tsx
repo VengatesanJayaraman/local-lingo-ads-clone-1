@@ -1,8 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, Globe, Target, Zap } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Link } from "react-router-dom";
 
 export function HeroSection() {
+  const { user } = useAuth();
+  
   return (
     <section className="relative py-20 px-6 overflow-hidden">
       {/* Background gradient */}
@@ -26,11 +30,22 @@ export function HeroSection() {
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-          <Button size="lg" className="bg-gradient-primary shadow-accent text-lg px-8 py-6">
-            Start Creating Free
-          </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6">
-            See Examples
+          {user ? (
+            <Button size="lg" className="bg-gradient-primary shadow-accent text-lg px-8 py-6" asChild>
+              <Link to="/generate">
+                <Sparkles className="w-5 h-5 mr-2" />
+                Generate Ad Copy
+              </Link>
+            </Button>
+          ) : (
+            <Button size="lg" className="bg-gradient-primary shadow-accent text-lg px-8 py-6" asChild>
+              <Link to="/auth">
+                Start Creating Free
+              </Link>
+            </Button>
+          )}
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6" asChild>
+            <a href="#pricing">View Pricing</a>
           </Button>
         </div>
         

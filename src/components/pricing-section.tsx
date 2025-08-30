@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, Star, Zap } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Link } from "react-router-dom";
 
 export function PricingSection() {
+  const { user } = useAuth();
   const plans = [
     {
       name: "Free",
@@ -63,7 +66,7 @@ export function PricingSection() {
   ];
 
   return (
-    <section className="py-16 px-6">
+    <section id="pricing" className="py-16 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold mb-4">Simple, Transparent Pricing</h2>
@@ -114,8 +117,11 @@ export function PricingSection() {
                   variant={plan.buttonVariant}
                   className={`w-full ${plan.popular ? 'bg-gradient-primary shadow-soft' : ''}`}
                   size="lg"
+                  asChild
                 >
-                  {plan.buttonText}
+                  <Link to={user ? "/dashboard" : "/auth"}>
+                    {plan.buttonText}
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
