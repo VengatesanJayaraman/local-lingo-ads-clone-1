@@ -39,6 +39,9 @@ serve(async (req) => {
       framework
     } = await req.json();
 
+    // Set business type based on service or use default
+    const businessType = service || 'General';
+
     // Check user credits
     const { data: profile, error: profileError } = await supabaseClient
       .from('profiles')
