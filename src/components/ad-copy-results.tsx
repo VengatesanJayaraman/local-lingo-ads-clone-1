@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Copy, Check, Download, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { FacebookAdPreview } from "./facebook-ad-preview";
 
 interface FacebookAd {
   headline: string;
@@ -103,89 +104,134 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
           </div>
         </div>
 
-        <div className="grid gap-6">
-          <Card className="shadow-accent">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Badge variant="default">Facebook</Badge>
-                <span className="text-sm text-muted-foreground">
-                  Complete Ad Copy
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-6">
-                {/* Headline */}
-                <div className="p-4 bg-background rounded-lg border relative group">
-                  <div className="mb-2">
-                    <Badge variant="outline" className="mb-2">Headline</Badge>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      ({adCopies.Facebook.headline.length} characters)
-                    </span>
-                  </div>
-                  <p className="text-lg font-semibold leading-relaxed pr-12">{adCopies.Facebook.headline}</p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => copyToClipboard(adCopies.Facebook.headline)}
-                  >
-                    {copiedTexts.has(adCopies.Facebook.headline) ? (
-                      <Check className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
-                </div>
+        <div className="grid gap-6 lg:grid-cols-2 items-start">
+          {/* Facebook Ad Preview */}
+          <div className="order-2 lg:order-1">
+            <FacebookAdPreview adCopy={adCopies.Facebook} />
+          </div>
 
-                {/* Primary Text */}
-                <div className="p-4 bg-background rounded-lg border relative group">
-                  <div className="mb-2">
-                    <Badge variant="outline" className="mb-2">Primary Text</Badge>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      ({adCopies.Facebook.primary_text.length} characters)
-                    </span>
+          {/* Character Count and Details */}
+          <div className="order-1 lg:order-2">
+            <Card className="shadow-accent">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Badge variant="default">Facebook</Badge>
+                  <span className="text-sm text-muted-foreground">
+                    Ad Copy Details
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4">
+                  {/* Headline Stats */}
+                  <div className="p-3 bg-muted/20 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <Badge variant="outline" className="text-xs">Headline</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {adCopies.Facebook.headline.length}/40 characters
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {adCopies.Facebook.headline}
+                    </p>
+                    <div className="w-full bg-muted rounded-full h-1 mt-2">
+                      <div 
+                        className="bg-primary h-1 rounded-full transition-all" 
+                        style={{ 
+                          width: `${Math.min((adCopies.Facebook.headline.length / 40) * 100, 100)}%`,
+                          backgroundColor: adCopies.Facebook.headline.length > 40 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
+                        }}
+                      />
+                    </div>
                   </div>
-                  <p className="text-sm leading-relaxed pr-12">{adCopies.Facebook.primary_text}</p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => copyToClipboard(adCopies.Facebook.primary_text)}
-                  >
-                    {copiedTexts.has(adCopies.Facebook.primary_text) ? (
-                      <Check className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
-                </div>
 
-                {/* Call to Action */}
-                <div className="p-4 bg-background rounded-lg border relative group">
-                  <div className="mb-2">
-                    <Badge variant="outline" className="mb-2">Call to Action</Badge>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      ({adCopies.Facebook.cta.length} characters)
-                    </span>
+                  {/* Primary Text Stats */}
+                  <div className="p-3 bg-muted/20 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <Badge variant="outline" className="text-xs">Primary Text</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {adCopies.Facebook.primary_text.length}/125 characters
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground line-clamp-3">
+                      {adCopies.Facebook.primary_text}
+                    </p>
+                    <div className="w-full bg-muted rounded-full h-1 mt-2">
+                      <div 
+                        className="bg-primary h-1 rounded-full transition-all" 
+                        style={{ 
+                          width: `${Math.min((adCopies.Facebook.primary_text.length / 125) * 100, 100)}%`,
+                          backgroundColor: adCopies.Facebook.primary_text.length > 125 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
+                        }}
+                      />
+                    </div>
                   </div>
-                  <p className="text-sm font-medium leading-relaxed pr-12">{adCopies.Facebook.cta}</p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => copyToClipboard(adCopies.Facebook.cta)}
-                  >
-                    {copiedTexts.has(adCopies.Facebook.cta) ? (
-                      <Check className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
+
+                  {/* CTA Stats */}
+                  <div className="p-3 bg-muted/20 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <Badge variant="outline" className="text-xs">Call to Action</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        {adCopies.Facebook.cta.length}/20 characters
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {adCopies.Facebook.cta}
+                    </p>
+                    <div className="w-full bg-muted rounded-full h-1 mt-2">
+                      <div 
+                        className="bg-primary h-1 rounded-full transition-all" 
+                        style={{ 
+                          width: `${Math.min((adCopies.Facebook.cta.length / 20) * 100, 100)}%`,
+                          backgroundColor: adCopies.Facebook.cta.length > 20 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Individual Copy Buttons */}
+                  <div className="grid grid-cols-3 gap-2 mt-4">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard(adCopies.Facebook.headline)}
+                      className="text-xs"
+                    >
+                      {copiedTexts.has(adCopies.Facebook.headline) ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard(adCopies.Facebook.primary_text)}
+                      className="text-xs"
+                    >
+                      {copiedTexts.has(adCopies.Facebook.primary_text) ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard(adCopies.Facebook.cta)}
+                      className="text-xs"
+                    >
+                      {copiedTexts.has(adCopies.Facebook.cta) ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <div className="mt-8 text-center">
