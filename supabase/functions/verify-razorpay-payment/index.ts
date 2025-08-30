@@ -56,6 +56,13 @@ serve(async (req) => {
       razorpay_subscription_id 
     } = await req.json();
 
+    console.log('Verification request data:', {
+      razorpay_payment_id,
+      razorpay_order_id,
+      razorpay_subscription_id,
+      user_id: user.id
+    });
+
     // Verify signature
     let expectedSignature: string;
     let signatureBody: string;
@@ -67,6 +74,8 @@ serve(async (req) => {
       // For one-time payments
       signatureBody = `${razorpay_order_id}|${razorpay_payment_id}`;
     }
+
+    console.log('Signature body for verification:', signatureBody);
 
     // Verify signature using Web Crypto API
     const key = await crypto.subtle.importKey(
@@ -87,7 +96,11 @@ serve(async (req) => {
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
 
+    console.log('Expected signature:', expectedSignature);
+    console.log('Received signature:', razorpay_signature);
+
     if (expectedSignature !== razorpay_signature) {
+      console.error('Signature mismatch - verification failed');
       return new Response(JSON.stringify({ error: 'Invalid payment signature' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -99,16 +112,38 @@ serve(async (req) => {
     // Create Supabase service client
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Find the payment record
-    const { data: paymentRecord, error: fetchError } = await supabaseService
+    // Find the payment record - use maybeSingle() to avoid errors
+    let queryBuilder = supabaseService
       .from('payments')
       .select('*')
-      .eq('user_id', user.id)
-      .or(`razorpay_order_id.eq.${razorpay_order_id},razorpay_subscription_id.eq.${razorpay_subscription_id}`)
-      .single();
+      .eq('user_id', user.id);
 
-    if (fetchError || !paymentRecord) {
-      console.error('Payment record not found:', fetchError);
+    if (razorpay_order_id) {
+      queryBuilder = queryBuilder.eq('razorpay_order_id', razorpay_order_id);
+    } else if (razorpay_subscription_id) {
+      queryBuilder = queryBuilder.eq('razorpay_subscription_id', razorpay_subscription_id);
+    } else {
+      console.error('Neither order_id nor subscription_id provided');
+      return new Response(JSON.stringify({ error: 'Missing payment identifier' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { data: paymentRecord, error: fetchError } = await queryBuilder.maybeSingle();
+
+    console.log('Payment record query result:', { paymentRecord, fetchError });
+
+    if (fetchError) {
+      console.error('Database error fetching payment record:', fetchError);
+      return new Response(JSON.stringify({ error: 'Database error' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!paymentRecord) {
+      console.error('Payment record not found for user:', user.id);
       return new Response(JSON.stringify({ error: 'Payment record not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
