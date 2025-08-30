@@ -176,7 +176,12 @@ const MyAdCopies = () => {
                         <Copy className="w-4 h-4 mr-2" />
                         Copy
                       </Button>
-                      <Button size="sm">View Details</Button>
+                      <Button 
+                        size="sm"
+                        onClick={() => navigate(`/ad-preview/${copy.id}`)}
+                      >
+                        View Details
+                      </Button>
                     </div>
                   </div>
                 </CardContent>

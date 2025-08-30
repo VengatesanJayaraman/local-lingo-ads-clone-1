@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import GenerateAdCopy from "./pages/GenerateAdCopy";
 import MyAdCopies from "./pages/MyAdCopies";
+import AdPreview from "./pages/AdPreview";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
@@ -38,6 +39,11 @@ const App = () => (
             <Route path="/my-copies" element={
               <ProtectedRoute>
                 <MyAdCopies />
+              </ProtectedRoute>
+            } />
+            <Route path="/ad-preview/:id" element={
+              <ProtectedRoute>
+                <AdPreview />
               </ProtectedRoute>
             } />
             <Route path="/profile" element={

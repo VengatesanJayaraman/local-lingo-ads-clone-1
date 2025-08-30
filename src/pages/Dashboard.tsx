@@ -118,7 +118,7 @@ const Dashboard = () => {
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => navigate('/my-copies', { state: { selectedAdId: copy.id } })}
+                      onClick={() => navigate(`/ad-preview/${copy.id}`)}
                     >
                       View
                     </Button>
