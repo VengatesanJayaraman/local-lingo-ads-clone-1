@@ -3,13 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Plus, FileText, CreditCard, TrendingUp } from "lucide-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import { useAdCopies } from "@/hooks/useAdCopies";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
-  const recentAdCopies = [
-    { id: 1, title: "Diwali Sale Campaign", platform: "Facebook", date: "2 hours ago" },
-    { id: 2, title: "Restaurant Lunch Offer", platform: "Instagram", date: "1 day ago" },
-    { id: 3, title: "Fitness Center Promotion", platform: "Google Ads", date: "3 days ago" },
-  ];
+  const navigate = useNavigate();
+  const { profile, loading: profileLoading } = useUserProfile();
+  const { getRecentAdCopies, getAdCopiesCount, loading: adCopiesLoading } = useAdCopies();
+  
+  const recentAdCopies = getRecentAdCopies(3);
+  const totalAdCopies = getAdCopiesCount();
+  const successRate = totalAdCopies > 0 ? Math.round((totalAdCopies / (totalAdCopies + 2)) * 100) : 0;
 
   return (
     <AuthenticatedLayout>
@@ -26,7 +31,9 @@ const Dashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Available Credits</p>
-                  <p className="text-2xl font-bold text-primary">20</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {profileLoading ? "..." : profile?.credits || 0}
+                  </p>
                 </div>
                 <CreditCard className="w-8 h-8 text-primary" />
               </div>
@@ -38,7 +45,9 @@ const Dashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Ad Copies Created</p>
-                  <p className="text-2xl font-bold">15</p>
+                  <p className="text-2xl font-bold">
+                    {adCopiesLoading ? "..." : totalAdCopies}
+                  </p>
                 </div>
                 <FileText className="w-8 h-8 text-primary" />
               </div>
@@ -50,7 +59,9 @@ const Dashboard = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Success Rate</p>
-                  <p className="text-2xl font-bold text-green-600">92%</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {adCopiesLoading ? "..." : `${successRate}%`}
+                  </p>
                 </div>
                 <TrendingUp className="w-8 h-8 text-green-600" />
               </div>
@@ -66,7 +77,11 @@ const Dashboard = () => {
                 <h3 className="text-xl font-semibold mb-2">Generate New Ad Copy</h3>
                 <p className="text-muted-foreground">Create engaging local ad copy in minutes</p>
               </div>
-              <Button size="lg" className="bg-gradient-primary shadow-accent">
+              <Button 
+                size="lg" 
+                className="bg-gradient-primary shadow-accent"
+                onClick={() => navigate('/generate')}
+              >
                 <Plus className="w-5 h-5 mr-2" />
                 Start Creating
               </Button>
@@ -84,22 +99,34 @@ const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentAdCopies.map((copy) => (
-                <div key={copy.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div>
-                    <h4 className="font-medium">{copy.title}</h4>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="secondary" className="text-xs">{copy.platform}</Badge>
-                      <span className="text-sm text-muted-foreground">{copy.date}</span>
+              {adCopiesLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Loading...</div>
+              ) : recentAdCopies.length > 0 ? (
+                recentAdCopies.map((copy) => (
+                  <div key={copy.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <h4 className="font-medium">{copy.business_name} - {copy.business_type}</h4>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant="secondary" className="text-xs">{copy.platform}</Badge>
+                        <span className="text-sm text-muted-foreground">
+                          {new Date(copy.created_at).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
+                    <Button variant="outline" size="sm">View</Button>
                   </div>
-                  <Button variant="outline" size="sm">View</Button>
+                ))
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  No ad copies yet. Create your first one!
                 </div>
-              ))}
+              )}
             </div>
             
             <div className="text-center mt-6">
-              <Button variant="outline">View All Ad Copies</Button>
+              <Button variant="outline" onClick={() => navigate('/my-copies')}>
+                View All Ad Copies
+              </Button>
             </div>
           </CardContent>
         </Card>

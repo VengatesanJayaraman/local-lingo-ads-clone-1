@@ -5,37 +5,53 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileText, Download, Copy, Search, Filter } from "lucide-react";
+import { useAdCopies } from "@/hooks/useAdCopies";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 const MyAdCopies = () => {
-  const adCopies = [
-    {
-      id: 1,
-      title: "Diwali Sale Campaign",
-      platforms: ["Facebook", "Instagram"],
-      variants: 4,
-      createdAt: "2024-01-15",
-      tone: "Festive",
-      city: "Mumbai"
-    },
-    {
-      id: 2,
-      title: "Restaurant Lunch Offer",
-      platforms: ["Instagram", "WhatsApp"],
-      variants: 3,
-      createdAt: "2024-01-14",
-      tone: "Polite",
-      city: "Delhi"
-    },
-    {
-      id: 3,
-      title: "Fitness Center Promotion",
-      platforms: ["Google Ads", "Facebook"],
-      variants: 5,
-      createdAt: "2024-01-12",
-      tone: "Motivational",
-      city: "Bangalore"
-    },
-  ];
+  const navigate = useNavigate();
+  const { adCopies, loading, error } = useAdCopies();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [platformFilter, setPlatformFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("all");
+
+  const filteredAdCopies = adCopies.filter((copy) => {
+    const matchesSearch = copy.business_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         copy.business_type.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesPlatform = platformFilter === "all" || copy.platform.toLowerCase() === platformFilter;
+    
+    let matchesDate = true;
+    if (dateFilter !== "all") {
+      const copyDate = new Date(copy.created_at);
+      const now = new Date();
+      
+      switch (dateFilter) {
+        case "today":
+          matchesDate = copyDate.toDateString() === now.toDateString();
+          break;
+        case "week":
+          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          matchesDate = copyDate >= weekAgo;
+          break;
+        case "month":
+          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          matchesDate = copyDate >= monthAgo;
+          break;
+      }
+    }
+    
+    return matchesSearch && matchesPlatform && matchesDate;
+  });
+
+  const handleCopyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      // Add toast notification here if needed
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error);
+    }
+  };
 
   return (
     <AuthenticatedLayout>
@@ -51,9 +67,14 @@ const MyAdCopies = () => {
             <div className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                <Input placeholder="Search ad copies..." className="pl-10" />
+                <Input 
+                  placeholder="Search ad copies..." 
+                  className="pl-10"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
               </div>
-              <Select>
+              <Select value={platformFilter} onValueChange={setPlatformFilter}>
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Filter by platform" />
                 </SelectTrigger>
@@ -61,11 +82,11 @@ const MyAdCopies = () => {
                   <SelectItem value="all">All Platforms</SelectItem>
                   <SelectItem value="facebook">Facebook</SelectItem>
                   <SelectItem value="instagram">Instagram</SelectItem>
-                  <SelectItem value="google-ads">Google Ads</SelectItem>
+                  <SelectItem value="google ads">Google Ads</SelectItem>
                   <SelectItem value="whatsapp">WhatsApp</SelectItem>
                 </SelectContent>
               </Select>
-              <Select>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Filter by date" />
                 </SelectTrigger>
@@ -87,7 +108,7 @@ const MyAdCopies = () => {
         {/* Export Options */}
         <div className="flex justify-between items-center mb-6">
           <p className="text-muted-foreground">
-            Showing {adCopies.length} ad copies
+            Showing {filteredAdCopies.length} of {adCopies.length} ad copies
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm">
@@ -103,47 +124,63 @@ const MyAdCopies = () => {
 
         {/* Ad Copies List */}
         <div className="space-y-4">
-          {adCopies.map((copy) => (
-            <Card key={copy.id}>
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-3">
-                      <FileText className="w-5 h-5 text-primary" />
-                      <h3 className="font-semibold text-lg">{copy.title}</h3>
+          {loading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading your ad copies...</div>
+          ) : error ? (
+            <div className="text-center py-8 text-destructive">Error: {error}</div>
+          ) : filteredAdCopies.length > 0 ? (
+            filteredAdCopies.map((copy) => (
+              <Card key={copy.id}>
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-3">
+                        <FileText className="w-5 h-5 text-primary" />
+                        <h3 className="font-semibold text-lg">{copy.business_name} - {copy.business_type}</h3>
+                      </div>
+                      
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        <Badge variant="secondary">{copy.platform}</Badge>
+                        <Badge variant="outline">{copy.tone}</Badge>
+                        <Badge variant="outline">{copy.target_audience}</Badge>
+                        {copy.special_offers && (
+                          <Badge variant="outline">Special Offer</Badge>
+                        )}
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Created on {new Date(copy.created_at).toLocaleDateString()}
+                      </p>
+                      
+                      <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
+                        {copy.generated_copy.substring(0, 150)}...
+                      </div>
                     </div>
                     
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {copy.platforms.map((platform) => (
-                        <Badge key={platform} variant="secondary">
-                          {platform}
-                        </Badge>
-                      ))}
-                      <Badge variant="outline">{copy.variants} variants</Badge>
-                      <Badge variant="outline">{copy.tone}</Badge>
-                      <Badge variant="outline">{copy.city}</Badge>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleCopyToClipboard(copy.generated_copy)}
+                      >
+                        <Copy className="w-4 h-4 mr-2" />
+                        Copy
+                      </Button>
+                      <Button size="sm">View Details</Button>
                     </div>
-                    
-                    <p className="text-sm text-muted-foreground">
-                      Created on {new Date(copy.createdAt).toLocaleDateString()}
-                    </p>
                   </div>
-                  
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm">
-                      <Copy className="w-4 h-4 mr-2" />
-                      Copy
-                    </Button>
-                    <Button size="sm">View Details</Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              No ad copies found matching your filters.
+            </div>
+          )}
         </div>
 
         {/* Empty State */}
-        {adCopies.length === 0 && (
+        {!loading && !error && adCopies.length === 0 && (
           <Card>
             <CardContent className="p-12 text-center">
               <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -151,7 +188,9 @@ const MyAdCopies = () => {
               <p className="text-muted-foreground mb-6">
                 Start creating ad copies to see them here
               </p>
-              <Button>Create Your First Ad Copy</Button>
+              <Button onClick={() => navigate('/generate')}>
+                Create Your First Ad Copy
+              </Button>
             </CardContent>
           </Card>
         )}
