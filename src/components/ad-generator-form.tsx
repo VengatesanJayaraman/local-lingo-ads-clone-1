@@ -280,14 +280,18 @@ export function AdGeneratorForm() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="English">English</SelectItem>
-                            <SelectItem value="Hindi">Hindi</SelectItem>
                             <SelectItem value="Tamil">Tamil</SelectItem>
+                            <SelectItem value="Hindi">Hindi</SelectItem>
+                            <SelectItem value="Hinglish">Hinglish (Hindi + English mix)</SelectItem>
+                            <SelectItem value="Tanglish">Tanglish (Tamil + English mix)</SelectItem>
                             <SelectItem value="Telugu">Telugu</SelectItem>
                             <SelectItem value="Kannada">Kannada</SelectItem>
                             <SelectItem value="Malayalam">Malayalam</SelectItem>
-                            <SelectItem value="Marathi">Marathi</SelectItem>
                             <SelectItem value="Bengali">Bengali</SelectItem>
+                            <SelectItem value="Marathi">Marathi</SelectItem>
                             <SelectItem value="Gujarati">Gujarati</SelectItem>
+                            <SelectItem value="Punjabi">Punjabi</SelectItem>
+                            <SelectItem value="Auto-detect">Auto-detect (AI decides based on location + target audience)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

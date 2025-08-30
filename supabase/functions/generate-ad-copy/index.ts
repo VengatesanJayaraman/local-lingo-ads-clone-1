@@ -53,6 +53,48 @@ serve(async (req) => {
       });
     }
 
+    // Handle auto-detect language based on location and target audience
+    let detectedLanguage = language;
+    if (language === 'Auto-detect') {
+      const locationLower = location.toLowerCase();
+      const audienceLower = targetAudience.toLowerCase();
+      
+      // Location-based detection
+      if (locationLower.includes('chennai') || locationLower.includes('tamil nadu') || 
+          locationLower.includes('coimbatore') || locationLower.includes('madurai')) {
+        detectedLanguage = 'Tanglish';
+      } else if (locationLower.includes('mumbai') || locationLower.includes('pune') || 
+                 locationLower.includes('maharashtra') || locationLower.includes('delhi') || 
+                 locationLower.includes('gurgaon') || locationLower.includes('noida')) {
+        detectedLanguage = 'Hinglish';
+      } else if (locationLower.includes('bangalore') || locationLower.includes('bengaluru') || 
+                 locationLower.includes('karnataka') || locationLower.includes('mysore')) {
+        detectedLanguage = 'English';
+      } else if (locationLower.includes('hyderabad') || locationLower.includes('telangana') || 
+                 locationLower.includes('vijayawada')) {
+        detectedLanguage = 'Telugu';
+      } else if (locationLower.includes('kochi') || locationLower.includes('kerala') || 
+                 locationLower.includes('thiruvananthapuram')) {
+        detectedLanguage = 'Malayalam';
+      } else if (locationLower.includes('kolkata') || locationLower.includes('west bengal')) {
+        detectedLanguage = 'Bengali';
+      } else if (locationLower.includes('ahmedabad') || locationLower.includes('gujarat') || 
+                 locationLower.includes('surat')) {
+        detectedLanguage = 'Gujarati';
+      } else if (locationLower.includes('chandigarh') || locationLower.includes('punjab') || 
+                 locationLower.includes('amritsar')) {
+        detectedLanguage = 'Punjabi';
+      } else if (locationLower.includes('jaipur') || locationLower.includes('rajasthan') || 
+                 audienceLower.includes('hindi')) {
+        detectedLanguage = 'Hinglish';
+      } else {
+        // Default to English for metros or unclear locations
+        detectedLanguage = 'English';
+      }
+      
+      console.log(`Auto-detected language: ${detectedLanguage} for location: ${location}`);
+    }
+
     // Construct OpenAI prompt
     const systemPrompt = `You are an expert ad copywriter specializing in hyper-local advertising for small Indian businesses. 
 
@@ -61,9 +103,12 @@ CRITICAL:
 - Do not wrap the JSON in \`\`\`json or any other formatting. 
 - The JSON must strictly follow the given structure. 
 
-Create engaging, ${language} Facebook ad copy that resonates with local audiences. 
+Create engaging, ${detectedLanguage} Facebook ad copy that resonates with local audiences. 
 Use appropriate local slang, cultural references, and location-specific details when relevant. 
-Always optimize the ad copy for Facebook's format and audience behavior.  
+Always optimize the ad copy for Facebook's format and audience behavior.
+
+${detectedLanguage === 'Hinglish' ? 'Use a natural mix of Hindi and English words that urban Indians commonly use.' : ''}
+${detectedLanguage === 'Tanglish' ? 'Use a natural mix of Tamil and English words that urban Tamil speakers commonly use.' : ''}
 
 Return the response as a JSON object with this exact structure:
 {
@@ -80,7 +125,7 @@ Platform-specific rules:
   - "primary_text" should be 1–3 sentences, persuasive, engaging, and can include local slang or emojis if appropriate.
   - "cta" must be short, action-oriented, and fit Facebook CTA styles (e.g., Visit Us Today, Call Now, Order Online).`;
 
-    let userPrompt = `Create a ${language} Facebook ad copy for the following business:
+    let userPrompt = `Create a ${detectedLanguage} Facebook ad copy for the following business:
 
 Business: ${businessName}
 Service: ${service}
@@ -97,7 +142,7 @@ Tone: ${tone}`;
 Instructions:
 - Tone should be ${tone}.
 - Include location-specific references for ${location}.
-- Write in ${language} language.
+- Write in ${detectedLanguage} language.
 - Optimize for Facebook's audience engagement style.
 - Ensure the ad copy is engaging, action-oriented, and drives conversions.
 - Always return the response strictly in the specified JSON format without extra text.`;
