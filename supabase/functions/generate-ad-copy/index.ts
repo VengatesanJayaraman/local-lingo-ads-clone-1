@@ -85,26 +85,42 @@ Return the response as a JSON object with this structure:
 
 Make each ad copy engaging, locally relevant, and optimized for the specific platform.`;
 
-    // Call OpenAI API
+    // Check if OpenAI API key is available
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+    console.log('OpenAI API Key status:', openAIApiKey ? 'Available' : 'Missing');
+    
+    if (!openAIApiKey) {
+      console.error('OPENAI_API_KEY environment variable is not set');
+      return new Response(JSON.stringify({ error: 'OpenAI API key not configured' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Call OpenAI API with improved model and parameters
     const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openAIApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4.1-2025-04-14',
         messages: [
-          { role: 'system', content: 'You are an expert ad copywriter. Always return valid JSON.' },
+          { 
+            role: 'system', 
+            content: 'You are an expert ad copywriter. CRITICAL: Always return ONLY valid JSON without any markdown formatting or code blocks. Do not wrap the JSON in ```json or any other formatting.' 
+          },
           { role: 'user', content: prompt }
         ],
-        max_tokens: 2000,
-        temperature: 0.8,
+        max_completion_tokens: 2000,
       }),
     });
 
     if (!openAIResponse.ok) {
-      console.error('OpenAI API error:', await openAIResponse.text());
+      const errorText = await openAIResponse.text();
+      console.error('OpenAI API error:', errorText);
+      console.error('Response status:', openAIResponse.status);
       return new Response(JSON.stringify({ error: 'Failed to generate ad copy' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -112,17 +128,57 @@ Make each ad copy engaging, locally relevant, and optimized for the specific pla
     }
 
     const openAIData = await openAIResponse.json();
-    const generatedContent = openAIData.choices[0].message.content;
+    console.log('OpenAI response received, choice count:', openAIData.choices?.length);
+    
+    if (!openAIData.choices || openAIData.choices.length === 0) {
+      console.error('No choices in OpenAI response:', openAIData);
+      return new Response(JSON.stringify({ error: 'Invalid response from OpenAI' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    let generatedContent = openAIData.choices[0].message.content;
+    console.log('Raw OpenAI content preview:', generatedContent?.substring(0, 200));
+
+    // Clean up the response - remove markdown formatting if present
+    if (generatedContent.includes('```json')) {
+      generatedContent = generatedContent.replace(/```json\s*/g, '').replace(/```\s*$/g, '');
+    } else if (generatedContent.includes('```')) {
+      generatedContent = generatedContent.replace(/```\s*/g, '');
+    }
+
+    // Trim whitespace
+    generatedContent = generatedContent.trim();
 
     let adCopies;
     try {
       adCopies = JSON.parse(generatedContent);
+      console.log('Successfully parsed ad copies, platforms:', Object.keys(adCopies));
     } catch (e) {
-      console.error('Failed to parse OpenAI response:', generatedContent);
-      return new Response(JSON.stringify({ error: 'Failed to parse generated content' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error('Failed to parse OpenAI response after cleanup:');
+      console.error('Cleaned content:', generatedContent);
+      console.error('Parse error:', e.message);
+      
+      // Try to extract JSON from the content if it's embedded
+      const jsonMatch = generatedContent.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        try {
+          adCopies = JSON.parse(jsonMatch[0]);
+          console.log('Successfully extracted and parsed JSON from response');
+        } catch (secondError) {
+          console.error('Failed to parse extracted JSON:', secondError.message);
+          return new Response(JSON.stringify({ error: 'Failed to parse generated content' }), {
+            status: 500,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+      } else {
+        return new Response(JSON.stringify({ error: 'Failed to parse generated content' }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
     }
 
     // Save to database and deduct credits
