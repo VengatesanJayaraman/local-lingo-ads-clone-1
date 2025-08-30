@@ -70,16 +70,18 @@ const Dashboard = () => {
         </div>
 
         {/* Quick Action */}
-        <Card className="mb-8 bg-gradient-subtle border-primary/20">
-          <CardContent className="p-6">
+        <Card className="mb-8 bg-gradient-primary border-2 border-primary shadow-lg relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent"></div>
+          <CardContent className="p-8 relative">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-semibold mb-2">Generate New Ad Copy</h3>
-                <p className="text-muted-foreground">Create engaging local ad copy in minutes</p>
+                <h3 className="text-2xl font-bold mb-3 text-primary-foreground">Generate New Ad Copy</h3>
+                <p className="text-primary-foreground/80 text-lg">Create engaging local ad copy in minutes</p>
               </div>
               <Button 
                 size="lg" 
-                className="bg-gradient-primary shadow-accent"
+                variant="secondary"
+                className="shadow-xl hover:shadow-2xl transition-all duration-300 scale-110"
                 onClick={() => navigate('/generate')}
               >
                 <Plus className="w-5 h-5 mr-2" />
@@ -113,7 +115,13 @@ const Dashboard = () => {
                         </span>
                       </div>
                     </div>
-                    <Button variant="outline" size="sm">View</Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigate('/my-copies', { state: { selectedAdId: copy.id } })}
+                    >
+                      View
+                    </Button>
                   </div>
                 ))
               ) : (
