@@ -264,15 +264,18 @@ Instructions:
     await supabaseClient.from('ad_copies').insert({
       user_id: user.id,
       business_name: businessName,
+      business_type: businessType || 'General',
       service: service,
       location: location,
       target_audience: targetAudience,
       platform: 'Facebook',
+      platforms: ['Facebook'],
       tone: tone,
       language: language,
       framework: framework || 'AIDA',
       special_offers: offer || null,
       generated_copy: JSON.stringify(adCopies.Facebook),
+      num_variants: 1
     });
 
     // Deduct credits

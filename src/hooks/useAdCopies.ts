@@ -7,16 +7,24 @@ interface AdCopy {
   user_id: string;
   business_name: string;
   business_type: string;
-  service?: string;
+  service: string;
   location?: string;
+  city?: string;
+  locality?: string;
   language?: string;
   framework?: string;
   target_audience: string;
   platform: string;
+  platforms?: string[];
   tone: string;
   special_offers: string | null;
   generated_copy: string;
   created_at: string;
+  painpoint?: string;
+  gender?: string;
+  age?: string;
+  festival_mode?: string;
+  num_variants?: number;
 }
 
 export function useAdCopies() {
