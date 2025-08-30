@@ -26,11 +26,14 @@ export type Database = {
           gender: string | null
           generated_copy: string
           id: string
+          language: string | null
           locality: string | null
+          location: string | null
           num_variants: number | null
           painpoint: string | null
           platform: string
           platforms: string[] | null
+          service: string
           special_offers: string | null
           target_audience: string
           tone: string
@@ -47,11 +50,14 @@ export type Database = {
           gender?: string | null
           generated_copy: string
           id?: string
+          language?: string | null
           locality?: string | null
+          location?: string | null
           num_variants?: number | null
           painpoint?: string | null
           platform: string
           platforms?: string[] | null
+          service: string
           special_offers?: string | null
           target_audience: string
           tone?: string
@@ -68,11 +74,14 @@ export type Database = {
           gender?: string | null
           generated_copy?: string
           id?: string
+          language?: string | null
           locality?: string | null
+          location?: string | null
           num_variants?: number | null
           painpoint?: string | null
           platform?: string
           platforms?: string[] | null
+          service?: string
           special_offers?: string | null
           target_audience?: string
           tone?: string

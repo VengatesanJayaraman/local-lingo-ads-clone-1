@@ -30,18 +30,12 @@ serve(async (req) => {
 
     const {
       businessName,
-      businessType,
+      service,
+      location,
       offer,
-      festivalMode,
       targetAudience,
-      city,
-      locality,
-      selectedPlatforms,
-      variants,
       tone,
-      age,
-      gender,
-      painpoint,
+      language,
       framework
     } = await req.json();
 
@@ -60,30 +54,48 @@ serve(async (req) => {
     }
 
     // Construct OpenAI prompt
-    const prompt = `You are an AI ad copywriter. 
-Generate ${variants} unique ad copies for a ${businessType} business named ${businessName}, 
-located in ${locality}, ${city}.
+    const systemPrompt = `You are an expert ad copywriter specializing in local business advertising. CRITICAL: Always return ONLY valid JSON without any markdown formatting or code blocks. Do not wrap the JSON in \`\`\`json or any other formatting.
 
-Offer: ${offer || 'No special offer'}
-Festival Mode: ${festivalMode}
-Target Audience: Age ${age}, Gender ${gender}, Painpoint: ${painpoint}
-Framework: ${framework}
-Platforms: ${selectedPlatforms.join(', ')}
-Tone: ${tone}
+Create engaging, ${language} ad copies that resonate with local audiences. Use appropriate local slang, cultural references, and location-specific details when relevant.
 
-Use local slang and cultural flavor suitable for ${locality}, ${city}.
-Group outputs by platform (${selectedPlatforms.join(', ')}).
-
-Return the response as a JSON object with this structure:
+Return the response as a JSON object with this exact structure:
 {
-  "platform_name": [
-    "ad copy 1",
-    "ad copy 2",
-    "ad copy 3"
-  ]
+  "Facebook": ["ad copy 1", "ad copy 2", "ad copy 3"],
+  "Instagram": ["ad copy 1", "ad copy 2", "ad copy 3"],
+  "Google Ads": ["ad copy 1", "ad copy 2", "ad copy 3"],
+  "WhatsApp": ["ad copy 1", "ad copy 2", "ad copy 3"],
+  "LinkedIn": ["ad copy 1", "ad copy 2", "ad copy 3"]
 }
 
-Make each ad copy engaging, locally relevant, and optimized for the specific platform.`;
+Each platform should have exactly 3 ad copy variants. Make sure each ad copy is optimized for the specific platform's format and audience behavior.`;
+
+    let userPrompt = `Create ${language} ad copies for:
+
+Business: ${businessName}
+Service: ${service}
+Location: ${location}
+Target Audience: ${targetAudience}
+Framework: ${framework}
+Tone: ${tone}`;
+
+    if (offer && offer.trim()) {
+      userPrompt += `\nSpecial Offer: ${offer}`;
+    }
+
+    userPrompt += `
+
+Instructions:
+- Use ${framework} framework for structuring the ad copies
+- Tone should be ${tone}
+- Include location-specific references for ${location}
+- Write in ${language} language
+- Create platform-optimized content for Facebook, Instagram, Google Ads, WhatsApp, and LinkedIn
+- Each platform should have 3 unique variants
+- Make the ad copies engaging and action-oriented
+- Include relevant local slang or cultural references where appropriate
+- Ensure ad copies are compelling and drive action
+
+Generate the ad copies now in the specified JSON format.`;
 
     // Check if OpenAI API key is available
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
@@ -107,11 +119,8 @@ Make each ad copy engaging, locally relevant, and optimized for the specific pla
       body: JSON.stringify({
         model: 'gpt-4.1-2025-04-14',
         messages: [
-          { 
-            role: 'system', 
-            content: 'You are an expert ad copywriter. CRITICAL: Always return ONLY valid JSON without any markdown formatting or code blocks. Do not wrap the JSON in ```json or any other formatting.' 
-          },
-          { role: 'user', content: prompt }
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
         ],
         max_completion_tokens: 2000,
       }),
@@ -190,21 +199,15 @@ Make each ad copy engaging, locally relevant, and optimized for the specific pla
           supabaseClient.from('ad_copies').insert({
             user_id: user.id,
             business_name: businessName,
-            business_type: businessType,
+            service: service,
+            location: location,
             target_audience: targetAudience,
             platform: platform,
             tone: tone,
-            special_offers: offer,
-            generated_copy: copy,
-            city: city,
-            locality: locality,
-            festival_mode: festivalMode,
+            language: language,
             framework: framework,
-            age: age,
-            gender: gender,
-            painpoint: painpoint,
-            num_variants: parseInt(variants),
-            platforms: selectedPlatforms
+            special_offers: offer || null,
+            generated_copy: copy,
           })
         );
       }

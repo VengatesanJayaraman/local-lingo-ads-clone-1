@@ -20,18 +20,12 @@ import { AdCopyResults } from "./ad-copy-results";
 
 const formSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
-  businessType: z.string().min(1, "Business type is required"),
+  service: z.string().min(1, "Service is required"),
+  location: z.string().min(1, "Location is required"),
   offer: z.string().optional(),
-  festivalMode: z.string().min(1, "Festival mode is required"),
-  tone: z.string().min(1, "Tone is required"),
   targetAudience: z.string().min(1, "Target audience is required"),
-  city: z.string().min(1, "City is required"),
-  locality: z.string().min(1, "Locality is required"),
-  selectedPlatforms: z.array(z.string()).min(1, "Select at least one platform"),
-  variants: z.string().min(1, "Number of variants is required"),
-  age: z.string().min(1, "Age is required"),
-  gender: z.string().min(1, "Gender is required"),
-  painpoint: z.string().min(1, "Painpoint is required"),
+  tone: z.string().min(1, "Tone is required"),
+  language: z.string().min(1, "Language is required"),
   framework: z.string().min(1, "Framework is required"),
 });
 
@@ -49,30 +43,16 @@ export function AdGeneratorForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       businessName: "",
-      businessType: "",
+      service: "",
+      location: "",
       offer: "",
-      festivalMode: "normal",
-      tone: "professional",
       targetAudience: "",
-      city: "",
-      locality: "",
-      selectedPlatforms: [],
-      variants: "3",
-      age: "",
-      gender: "",
-      painpoint: "",
+      tone: "professional",
+      language: "English",
       framework: "AIDA",
     },
   });
   
-  const platforms = [
-    { id: "facebook", label: "Facebook" },
-    { id: "instagram", label: "Instagram" },
-    { id: "linkedin", label: "LinkedIn" },
-    { id: "google-ads", label: "Google Ads" },
-    { id: "whatsapp", label: "WhatsApp" },
-    { id: "youtube", label: "YouTube" }
-  ];
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     // Check if user is authenticated
@@ -203,25 +183,13 @@ export function AdGeneratorForm() {
                   />
                   <FormField
                     control={form.control}
-                    name="businessType"
+                    name="service"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select business type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="restaurant">Restaurant</SelectItem>
-                            <SelectItem value="retail">Retail Store</SelectItem>
-                            <SelectItem value="service">Service Business</SelectItem>
-                            <SelectItem value="healthcare">Healthcare</SelectItem>
-                            <SelectItem value="education">Education</SelectItem>
-                            <SelectItem value="real-estate">Real Estate</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel>Service</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Hair salon, Plumbing, Web design" {...field} />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -230,10 +198,24 @@ export function AdGeneratorForm() {
 
                 <FormField
                   control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Location</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Mumbai, Koramangala Bangalore" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="offer"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Special Offer (Optional)</FormLabel>
+                      <FormLabel>Offer (Optional)</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., 20% off, Buy 1 Get 1 Free" {...field} />
                       </FormControl>
@@ -242,64 +224,18 @@ export function AdGeneratorForm() {
                   )}
                 />
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="age"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Target Age Group</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select age group" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="18-25">18-25 years</SelectItem>
-                            <SelectItem value="26-35">26-35 years</SelectItem>
-                            <SelectItem value="36-45">36-45 years</SelectItem>
-                            <SelectItem value="46-55">46-55 years</SelectItem>
-                            <SelectItem value="55+">55+ years</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="gender"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Target Gender</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select gender" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="male">Male</SelectItem>
-                            <SelectItem value="female">Female</SelectItem>
-                            <SelectItem value="non-binary">Non-binary</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
                 <FormField
                   control={form.control}
-                  name="painpoint"
+                  name="targetAudience"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Target Painpoint</FormLabel>
+                      <FormLabel>Target Audience</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., time constraints, budget concerns, convenience" {...field} />
+                        <Textarea 
+                          placeholder="e.g., Young professionals aged 25-35, working mothers, college students"
+                          rows={3}
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -307,29 +243,6 @@ export function AdGeneratorForm() {
                 />
 
                 <div className="grid md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="framework"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Marketing Framework</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select framework" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="AIDA">AIDA (Attention, Interest, Desire, Action)</SelectItem>
-                            <SelectItem value="PAS">PAS (Problem, Agitation, Solution)</SelectItem>
-                            <SelectItem value="FOMO">FOMO (Fear of Missing Out)</SelectItem>
-                            <SelectItem value="Benefits">Benefits-focused</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   <FormField
                     control={form.control}
                     name="tone"
@@ -353,49 +266,28 @@ export function AdGeneratorForm() {
                       </FormItem>
                     )}
                   />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
                   <FormField
                     control={form.control}
-                    name="festivalMode"
+                    name="language"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Festival Mode</FormLabel>
+                        <FormLabel>Language</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select festival mode" />
+                              <SelectValue placeholder="Select language" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="normal">Normal</SelectItem>
-                            <SelectItem value="diwali">Diwali</SelectItem>
-                            <SelectItem value="eid">Eid</SelectItem>
-                            <SelectItem value="pongal">Pongal</SelectItem>
-                            <SelectItem value="holi">Holi</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="variants"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Number of Variants</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select variants" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="3">3 variants</SelectItem>
-                            <SelectItem value="4">4 variants</SelectItem>
-                            <SelectItem value="5">5 variants</SelectItem>
+                            <SelectItem value="English">English</SelectItem>
+                            <SelectItem value="Hindi">Hindi</SelectItem>
+                            <SelectItem value="Tamil">Tamil</SelectItem>
+                            <SelectItem value="Telugu">Telugu</SelectItem>
+                            <SelectItem value="Kannada">Kannada</SelectItem>
+                            <SelectItem value="Malayalam">Malayalam</SelectItem>
+                            <SelectItem value="Marathi">Marathi</SelectItem>
+                            <SelectItem value="Bengali">Bengali</SelectItem>
+                            <SelectItem value="Gujarati">Gujarati</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -406,96 +298,28 @@ export function AdGeneratorForm() {
 
                 <FormField
                   control={form.control}
-                  name="targetAudience"
+                  name="framework"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Target Audience Description</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="e.g., Young professionals aged 25-35, working mothers, college students"
-                          rows={3}
-                          {...field}
-                        />
-                      </FormControl>
+                      <FormLabel>Marketing Framework</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select framework" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="AIDA">AIDA (Attention, Interest, Desire, Action)</SelectItem>
+                          <SelectItem value="PAS">PAS (Problem, Agitation, Solution)</SelectItem>
+                          <SelectItem value="FOMO">FOMO (Fear of Missing Out)</SelectItem>
+                          <SelectItem value="Benefits">Benefits-focused</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Mumbai, Delhi, Bangalore" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="locality"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Locality</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Andheri, CP, Koramangala" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="selectedPlatforms"
-                  render={() => (
-                    <FormItem>
-                      <FormLabel>Target Platforms</FormLabel>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {platforms.map((platform) => (
-                          <FormField
-                            key={platform.id}
-                            control={form.control}
-                            name="selectedPlatforms"
-                            render={({ field }) => {
-                              return (
-                                <FormItem
-                                  key={platform.id}
-                                  className="flex flex-row items-start space-x-3 space-y-0"
-                                >
-                                  <FormControl>
-                                    <Checkbox
-                                      checked={field.value?.includes(platform.id)}
-                                      onCheckedChange={(checked) => {
-                                        return checked
-                                          ? field.onChange([...field.value, platform.id])
-                                          : field.onChange(
-                                              field.value?.filter(
-                                                (value) => value !== platform.id
-                                              )
-                                            )
-                                      }}
-                                    />
-                                  </FormControl>
-                                  <FormLabel className="text-sm font-normal">
-                                    {platform.label}
-                                  </FormLabel>
-                                </FormItem>
-                              )
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <Button 
                   type="submit"

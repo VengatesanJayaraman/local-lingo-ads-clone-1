@@ -18,7 +18,7 @@ const MyAdCopies = () => {
 
   const filteredAdCopies = adCopies.filter((copy) => {
     const matchesSearch = copy.business_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         copy.business_type.toLowerCase().includes(searchTerm.toLowerCase());
+                         (copy.service && copy.service.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesPlatform = platformFilter === "all" || copy.platform.toLowerCase() === platformFilter;
     
     let matchesDate = true;
@@ -136,7 +136,7 @@ const MyAdCopies = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
                         <FileText className="w-5 h-5 text-primary" />
-                        <h3 className="font-semibold text-lg">{copy.business_name} - {copy.business_type}</h3>
+                        <h3 className="font-semibold text-lg">{copy.business_name} - {copy.service || copy.business_type}</h3>
                       </div>
                       
                       <div className="flex flex-wrap gap-2 mb-4">

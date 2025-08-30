@@ -7,6 +7,10 @@ interface AdCopy {
   user_id: string;
   business_name: string;
   business_type: string;
+  service?: string;
+  location?: string;
+  language?: string;
+  framework?: string;
   target_audience: string;
   platform: string;
   tone: string;
