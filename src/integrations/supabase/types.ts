@@ -16,36 +16,63 @@ export type Database = {
     Tables: {
       ad_copies: {
         Row: {
+          age: string | null
           business_name: string
           business_type: string
+          city: string | null
           created_at: string
+          festival_mode: string | null
+          framework: string | null
+          gender: string | null
           generated_copy: string
           id: string
+          locality: string | null
+          num_variants: number | null
+          painpoint: string | null
           platform: string
+          platforms: string[] | null
           special_offers: string | null
           target_audience: string
           tone: string
           user_id: string
         }
         Insert: {
+          age?: string | null
           business_name: string
           business_type: string
+          city?: string | null
           created_at?: string
+          festival_mode?: string | null
+          framework?: string | null
+          gender?: string | null
           generated_copy: string
           id?: string
+          locality?: string | null
+          num_variants?: number | null
+          painpoint?: string | null
           platform: string
+          platforms?: string[] | null
           special_offers?: string | null
           target_audience: string
           tone?: string
           user_id: string
         }
         Update: {
+          age?: string | null
           business_name?: string
           business_type?: string
+          city?: string | null
           created_at?: string
+          festival_mode?: string | null
+          framework?: string | null
+          gender?: string | null
           generated_copy?: string
           id?: string
+          locality?: string | null
+          num_variants?: number | null
+          painpoint?: string | null
           platform?: string
+          platforms?: string[] | null
           special_offers?: string | null
           target_audience?: string
           tone?: string
