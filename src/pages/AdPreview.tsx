@@ -34,6 +34,7 @@ interface AdCopy {
   age?: string;
   festival_mode?: string;
   num_variants?: number;
+  image_url?: string;
 }
 
 interface FacebookAd {
@@ -271,7 +272,8 @@ Call to Action: ${whatsapp.cta_text}`;
                 <div className="flex justify-start">
                   <FacebookAdPreview 
                     adCopy={facebook} 
-                    businessName={adCopy.business_name} 
+                    businessName={adCopy.business_name}
+                    imageUrl={adCopy.image_url}
                   />
                 </div>
               )}

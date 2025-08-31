@@ -8,6 +8,7 @@ interface GenerateImageParams {
   businessType?: string;
   platform: string;
   originalInputs?: any;
+  adCopyId?: string;
 }
 
 interface ImageGenerationResult {
@@ -51,6 +52,22 @@ export const useImageGeneration = () => {
           ...prev,
           [key]: data.imageUrl
         }));
+
+        // Save image URL to database if adCopyId is provided
+        if (params.adCopyId) {
+          try {
+            const { error: updateError } = await supabase
+              .from('ad_copies')
+              .update({ image_url: data.imageUrl })
+              .eq('id', params.adCopyId);
+
+            if (updateError) {
+              console.error('Error saving image URL to database:', updateError);
+            }
+          } catch (error) {
+            console.error('Error updating ad copy with image URL:', error);
+          }
+        }
 
         toast({
           title: "Success!",

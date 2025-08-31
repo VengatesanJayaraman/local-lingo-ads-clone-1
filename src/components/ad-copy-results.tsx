@@ -38,6 +38,7 @@ interface AdCopyResultsProps {
     language: string;
     framework: string;
     platforms: string[];
+    adCopyId?: string;
   };
   onRegenerate: (inputs: any) => Promise<void>;
   isRegenerating: boolean;
@@ -123,7 +124,8 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
       businessName: originalInputs.businessName,
       businessType: originalInputs.service,
       platform: 'Universal', // Single image for all platforms
-      originalInputs
+      originalInputs,
+      adCopyId: originalInputs.adCopyId
     });
 
     if (result?.imageUrl) {

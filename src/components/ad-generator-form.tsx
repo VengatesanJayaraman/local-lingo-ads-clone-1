@@ -39,7 +39,7 @@ export function AdGeneratorForm() {
       WhatsApp?: { message_text: string; business_name: string; phone_number: string; cta_text: string };
     };
     remainingCredits: number;
-    originalInputs?: z.infer<typeof formSchema>;
+    originalInputs?: z.infer<typeof formSchema> & { adCopyId?: string };
   } | null>(null);
   const { toast } = useToast();
   const { profile, updateCredits } = useUserProfile();
@@ -106,7 +106,7 @@ export function AdGeneratorForm() {
         setGeneratedResults({
           adCopies: data.adCopies,
           remainingCredits: data.remainingCredits,
-          originalInputs: values,
+          originalInputs: { ...values, adCopyId: data.adCopyId },
         });
         updateCredits(data.remainingCredits);
         toast({
@@ -180,7 +180,7 @@ export function AdGeneratorForm() {
         setGeneratedResults({
           adCopies: data.adCopies,
           remainingCredits: data.remainingCredits,
-          originalInputs: inputs,
+          originalInputs: { ...inputs, adCopyId: data.adCopyId },
         });
         updateCredits(data.remainingCredits);
         toast({

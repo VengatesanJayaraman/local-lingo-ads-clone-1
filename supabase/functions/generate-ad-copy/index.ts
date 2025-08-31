@@ -290,7 +290,7 @@ Instructions:
     }
 
     // Save to database and deduct credits
-    await supabaseClient.from('ad_copies').insert({
+    const { data: insertData, error: insertError } = await supabaseClient.from('ad_copies').insert({
       user_id: user.id,
       business_name: businessName,
       business_type: businessType || 'General',
@@ -305,7 +305,12 @@ Instructions:
       special_offers: offer || null,
       generated_copy: JSON.stringify(adCopies),
       num_variants: 1
-    });
+    }).select('id').single();
+
+    if (insertError) {
+      console.error('Error saving ad copy:', insertError);
+      throw new Error('Failed to save ad copy');
+    }
 
     // Deduct credits
     await supabaseClient
@@ -316,7 +321,8 @@ Instructions:
     return new Response(JSON.stringify({ 
       success: true, 
       adCopies,
-      remainingCredits: profile.credits - 1 
+      remainingCredits: profile.credits - 1,
+      adCopyId: insertData?.id 
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

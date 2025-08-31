@@ -26,6 +26,7 @@ export type Database = {
           gender: string | null
           generated_copy: string
           id: string
+          image_url: string | null
           language: string | null
           locality: string | null
           location: string | null
@@ -50,6 +51,7 @@ export type Database = {
           gender?: string | null
           generated_copy: string
           id?: string
+          image_url?: string | null
           language?: string | null
           locality?: string | null
           location?: string | null
@@ -74,6 +76,7 @@ export type Database = {
           gender?: string | null
           generated_copy?: string
           id?: string
+          image_url?: string | null
           language?: string | null
           locality?: string | null
           location?: string | null
