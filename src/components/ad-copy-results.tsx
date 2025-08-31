@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Copy, Check, Download, RotateCcw } from "lucide-react";
+import { Copy, Check, Download, RotateCcw, ImageIcon, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { FacebookAdPreview } from "./facebook-ad-preview";
 import { WhatsAppAdPreview } from "./whatsapp-ad-preview";
+import { useImageGeneration } from "@/hooks/useImageGeneration";
 
 interface FacebookAd {
   headline: string;
@@ -44,8 +45,10 @@ interface AdCopyResultsProps {
 
 export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRegenerate, isRegenerating }: AdCopyResultsProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
+  const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { generateImage, isGenerating } = useImageGeneration();
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -111,6 +114,22 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
     });
   };
 
+  const handleGenerateImage = async (platform: string, adCopy: any) => {
+    const result = await generateImage({
+      adCopy,
+      businessName: originalInputs.businessName,
+      businessType: originalInputs.service,
+      platform
+    });
+
+    if (result?.imageUrl) {
+      setGeneratedImages(prev => ({
+        ...prev,
+        [platform]: result.imageUrl
+      }));
+    }
+  };
+
   return (
     <section className="py-12 px-6 bg-secondary/20 min-h-screen">
       <div className="max-w-6xl mx-auto">
@@ -148,20 +167,92 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
           </div>
         </div>
 
-        <div className="space-y-12">
-          {/* Previews Section */}
-          <div className="grid gap-12 lg:grid-cols-2 items-start">
-            {adCopies.Facebook && (
-              <div className="flex justify-start">
-                <FacebookAdPreview adCopy={adCopies.Facebook} />
-              </div>
-            )}
-            {adCopies.WhatsApp && (
-              <div className="flex justify-start">
-                <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
-              </div>
-            )}
-          </div>
+          <div className="space-y-12">
+            {/* Previews Section */}
+            <div className="grid gap-12 lg:grid-cols-2 items-start">
+              {adCopies.Facebook && (
+                <div className="flex justify-start">
+                  <div className="space-y-4 w-full">
+                    <FacebookAdPreview adCopy={adCopies.Facebook} />
+                    
+                    {/* Generated Image Display */}
+                    {generatedImages.Facebook && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium text-muted-foreground">Generated Image</h4>
+                        <div className="border rounded-lg overflow-hidden">
+                          <img 
+                            src={generatedImages.Facebook} 
+                            alt="Generated Facebook ad image"
+                            className="w-full h-auto"
+                          />
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Generate Image Button */}
+                    <Button
+                      variant="outline"
+                      onClick={() => handleGenerateImage('Facebook', adCopies.Facebook)}
+                      disabled={isGenerating}
+                      className="w-full"
+                    >
+                      {isGenerating ? (
+                        <>
+                          <Sparkles className="w-4 h-4 mr-2 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="w-4 h-4 mr-2" />
+                          Generate Image with AI
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {adCopies.WhatsApp && (
+                <div className="flex justify-start">
+                  <div className="space-y-4 w-full">
+                    <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
+                    
+                    {/* Generated Image Display */}
+                    {generatedImages.WhatsApp && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium text-muted-foreground">Generated Image</h4>
+                        <div className="border rounded-lg overflow-hidden">
+                          <img 
+                            src={generatedImages.WhatsApp} 
+                            alt="Generated WhatsApp ad image"
+                            className="w-full h-auto"
+                          />
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Generate Image Button */}
+                    <Button
+                      variant="outline"
+                      onClick={() => handleGenerateImage('WhatsApp', adCopies.WhatsApp)}
+                      disabled={isGenerating}
+                      className="w-full"
+                    >
+                      {isGenerating ? (
+                        <>
+                          <Sparkles className="w-4 h-4 mr-2 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="w-4 h-4 mr-2" />
+                          Generate Image with AI
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
 
           {/* Copy Details Section */}
           <div className="grid gap-12 lg:grid-cols-2 items-start">

@@ -53,3 +53,7 @@ verify_jwt = true
 [[edge_functions.functions]]
 name = "razorpay-webhook"
 verify_jwt = false
+
+[[edge_functions.functions]]
+name = "generate-ad-image"
+verify_jwt = true
