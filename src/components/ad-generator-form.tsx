@@ -32,12 +32,14 @@ const formSchema = z.object({
 
 export function AdGeneratorForm() {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [generatedResults, setGeneratedResults] = useState<{
     adCopies: { 
       Facebook?: { headline: string; primary_text: string; cta: string };
       WhatsApp?: { message_text: string; business_name: string; phone_number: string; cta_text: string };
     };
     remainingCredits: number;
+    originalInputs?: z.infer<typeof formSchema>;
   } | null>(null);
   const { toast } = useToast();
   const { profile, updateCredits } = useUserProfile();
@@ -104,6 +106,7 @@ export function AdGeneratorForm() {
         setGeneratedResults({
           adCopies: data.adCopies,
           remainingCredits: data.remainingCredits,
+          originalInputs: values,
         });
         updateCredits(data.remainingCredits);
         toast({
@@ -137,11 +140,87 @@ export function AdGeneratorForm() {
     }
   };
 
-  if (generatedResults) {
+  const handleRegenerate = async (inputs: z.infer<typeof formSchema>) => {
+    if (!user || !session) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to regenerate ad copy.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!profile || profile.credits < 1) {
+      toast({
+        title: "Insufficient Credits",
+        description: "You need at least 1 credit to regenerate ad copy.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsRegenerating(true);
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !sessionData.session) {
+        throw new Error("Session expired. Please log in again.");
+      }
+
+      const { data, error } = await supabase.functions.invoke('generate-ad-copy', {
+        body: inputs,
+      });
+
+      if (error) {
+        console.error("Edge function error:", error);
+        throw error;
+      }
+
+      if (data.success) {
+        setGeneratedResults({
+          adCopies: data.adCopies,
+          remainingCredits: data.remainingCredits,
+          originalInputs: inputs,
+        });
+        updateCredits(data.remainingCredits);
+        toast({
+          title: "Regenerated!",
+          description: "New ad copies generated successfully!",
+        });
+      } else {
+        throw new Error(data.error || 'Failed to regenerate ad copy');
+      }
+    } catch (error: any) {
+      console.error("Ad regeneration error:", error);
+      
+      if (error.message?.includes("Missing authorization header") || 
+          error.message?.includes("Unauthorized") ||
+          error.code === 401) {
+        toast({
+          title: "Authentication Error",
+          description: "Your session has expired. Please refresh the page and try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.message || "Failed to regenerate ad copy",
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
+  if (generatedResults && generatedResults.originalInputs) {
     return (
       <AdCopyResults
         adCopies={generatedResults.adCopies}
         remainingCredits={generatedResults.remainingCredits}
+        originalInputs={generatedResults.originalInputs}
+        onRegenerate={handleRegenerate}
+        isRegenerating={isRegenerating}
       />
     );
   }

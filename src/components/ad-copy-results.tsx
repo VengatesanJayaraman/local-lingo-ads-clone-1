@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Copy, Check, Download, ArrowLeft } from "lucide-react";
+import { Copy, Check, Download, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { FacebookAdPreview } from "./facebook-ad-preview";
@@ -27,9 +27,22 @@ interface AdCopyResultsProps {
     WhatsApp?: WhatsAppAd;
   };
   remainingCredits: number;
+  originalInputs: {
+    businessName: string;
+    service: string;
+    location: string;
+    offer?: string;
+    targetAudience: string;
+    tone: string;
+    language: string;
+    framework: string;
+    platforms: string[];
+  };
+  onRegenerate: (inputs: any) => Promise<void>;
+  isRegenerating: boolean;
 }
 
-export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps) {
+export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRegenerate, isRegenerating }: AdCopyResultsProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -105,11 +118,16 @@ export function AdCopyResults({ adCopies, remainingCredits }: AdCopyResultsProps
           <div>
             <Button
               variant="ghost"
-              onClick={() => navigate('/generate-ad-copy')}
+              onClick={() => onRegenerate(originalInputs)}
               className="mb-4"
+              disabled={isRegenerating || remainingCredits < 1}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Generator
+              {isRegenerating ? (
+                <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <RotateCcw className="w-4 h-4 mr-2" />
+              )}
+              {isRegenerating ? "Regenerating..." : "Regenerate"}
             </Button>
             <h2 className="text-3xl font-bold">Generated Ad Copies</h2>
             <p className="text-muted-foreground mt-2">
