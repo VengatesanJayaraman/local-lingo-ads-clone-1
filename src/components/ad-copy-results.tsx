@@ -145,13 +145,25 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
           </div>
         </div>
 
-        <div className="space-y-8">
-          {/* Facebook Ad Section */}
-          {adCopies.Facebook && (
-            <div className="grid gap-6 lg:grid-cols-2 items-start">
+        <div className="grid gap-6 lg:grid-cols-2 items-start">
+          {/* Column 1: Previews */}
+          <div className="space-y-6">
+            {adCopies.Facebook && (
               <div>
                 <FacebookAdPreview adCopy={adCopies.Facebook} />
               </div>
+            )}
+            {adCopies.WhatsApp && (
+              <div>
+                <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
+              </div>
+            )}
+          </div>
+
+          {/* Column 2: Details */}
+          <div className="space-y-6">
+            {/* Facebook Ad Details */}
+            {adCopies.Facebook && (
               <Card className="shadow-accent">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -273,15 +285,10 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          )}
+            )}
 
-          {/* WhatsApp Ad Section */}
-          {adCopies.WhatsApp && (
-            <div className="grid gap-6 lg:grid-cols-2 items-start">
-              <div>
-                <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
-              </div>
+            {/* WhatsApp Ad Details */}
+            {adCopies.WhatsApp && (
               <Card className="shadow-accent">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -411,8 +418,8 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="mt-8 text-center">
