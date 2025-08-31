@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Copy, Check, MoreHorizontal, ThumbsUp, MessageCircle, Share } from "lucide-react";
+import { Copy, Check, MoreHorizontal, ThumbsUp, MessageCircle, Share, Facebook } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface FacebookAd {
@@ -51,10 +51,13 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
   };
 
   return (
-    <div className="max-w-md mx-auto bg-background border rounded-lg shadow-sm overflow-hidden">
-      {/* Toggle View Mode */}
-      <div className="p-3 border-b bg-muted/30 flex justify-between items-center">
-        <Badge variant="outline" className="text-xs">Facebook Ad Preview</Badge>
+    <div className="space-y-4">
+      {/* Title Section */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Facebook className="w-5 h-5 text-blue-600" />
+          <h3 className="text-lg font-semibold">Facebook Preview</h3>
+        </div>
         <div className="flex gap-2">
           <Button
             size="sm"
@@ -74,6 +77,9 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
           </Button>
         </div>
       </div>
+
+      {/* Facebook Ad Preview */}
+      <div className="max-w-md mx-auto bg-background border rounded-lg shadow-sm overflow-hidden">
 
       {/* Facebook Ad Structure */}
       <div className="bg-background">
@@ -196,20 +202,21 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
         </div>
       </div>
 
-      {/* Edit Mode: Copy Actions */}
-      {viewMode === 'edit' && (
-        <div className="p-3 border-t bg-muted/20 flex gap-2">
-          <Button 
-            onClick={copyCompleteAd}
-            variant="outline" 
-            size="sm"
-            className="flex-1"
-          >
-            <Copy className="w-3 h-3 mr-1" />
-            Copy All
-          </Button>
-        </div>
-      )}
+        {/* Edit Mode: Copy Actions */}
+        {viewMode === 'edit' && (
+          <div className="p-3 border-t bg-muted/20 flex gap-2">
+            <Button 
+              onClick={copyCompleteAd}
+              variant="outline" 
+              size="sm"
+              className="flex-1"
+            >
+              <Copy className="w-3 h-3 mr-1" />
+              Copy All
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
