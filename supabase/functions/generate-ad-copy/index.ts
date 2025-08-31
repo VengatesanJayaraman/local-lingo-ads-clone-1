@@ -244,7 +244,8 @@ Instructions:
     }
 
     let generatedContent = openAIData.choices[0].message.content;
-    console.log('Raw OpenAI content preview:', generatedContent?.substring(0, 200));
+    console.log('Selected platforms for this request:', platforms);
+    console.log('Raw OpenAI content (full):', generatedContent);
 
     // Clean up the response - remove markdown formatting if present
     if (generatedContent.includes('```json')) {
@@ -255,11 +256,13 @@ Instructions:
 
     // Trim whitespace
     generatedContent = generatedContent.trim();
+    console.log('Cleaned content:', generatedContent);
 
     let adCopies;
     try {
       adCopies = JSON.parse(generatedContent);
       console.log('Successfully parsed ad copies, platforms:', Object.keys(adCopies));
+      console.log('Full parsed ad copies:', JSON.stringify(adCopies, null, 2));
     } catch (e) {
       console.error('Failed to parse OpenAI response after cleanup:');
       console.error('Cleaned content:', generatedContent);
