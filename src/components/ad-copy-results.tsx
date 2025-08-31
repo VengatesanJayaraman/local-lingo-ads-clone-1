@@ -145,9 +145,9 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2 items-start">
-          {/* Column 1: Previews */}
-          <div className="space-y-6">
+        <div className="space-y-8">
+          {/* Previews Row */}
+          <div className="grid gap-6 lg:grid-cols-2">
             {adCopies.Facebook && (
               <div>
                 <FacebookAdPreview adCopy={adCopies.Facebook} />
@@ -160,8 +160,8 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
             )}
           </div>
 
-          {/* Column 2: Details */}
-          <div className="space-y-6">
+          {/* Details Row */}
+          <div className="grid gap-6 lg:grid-cols-2">
             {/* Facebook Ad Details */}
             {adCopies.Facebook && (
               <Card className="shadow-accent">
