@@ -36,7 +36,8 @@ serve(async (req) => {
       targetAudience,
       tone,
       language,
-      framework
+      framework,
+      platforms
     } = await req.json();
 
     // Set business type based on service or use default
@@ -98,6 +99,36 @@ serve(async (req) => {
       console.log(`Auto-detected language: ${detectedLanguage} for location: ${location}`);
     }
 
+    // Build response structure based on selected platforms
+    const responseStructure = {};
+    const platformRules = [];
+
+    if (platforms.includes('Facebook')) {
+      responseStructure['Facebook'] = {
+        headline: "text",
+        primary_text: "text", 
+        cta: "text"
+      };
+      platformRules.push(`- Facebook: 
+  - "headline" must be short (25–40 characters), catchy, and hook the audience.
+  - "primary_text" should be 1–3 sentences, persuasive, engaging, and can include local slang or emojis if appropriate.
+  - "cta" must be short, action-oriented, and fit Facebook CTA styles (e.g., Visit Us Today, Call Now, Order Online).`);
+    }
+
+    if (platforms.includes('WhatsApp')) {
+      responseStructure['WhatsApp'] = {
+        message_text: "text",
+        business_name: "text",
+        phone_number: "text",
+        cta_text: "text"
+      };
+      platformRules.push(`- WhatsApp:
+  - "message_text" should be conversational, personal, and under 160 characters, like a direct message to a friend.
+  - "business_name" should be the business name exactly as provided.
+  - "phone_number" should be a realistic local phone number (format: +91-XXXXXXXXXX).
+  - "cta_text" should be casual and action-oriented (e.g., "Message us now", "Call today", "Book appointment").`);
+    }
+
     // Construct OpenAI prompt
     const systemPrompt = `You are an expert ad copywriter specializing in hyper-local advertising for small Indian businesses. 
 
@@ -106,27 +137,18 @@ CRITICAL:
 - Do not wrap the JSON in \`\`\`json or any other formatting. 
 - The JSON must strictly follow the given structure. 
 
-Create engaging, ${detectedLanguage} Facebook ad copy that resonates with local audiences. 
+Create engaging, ${detectedLanguage} ad copy for the selected platforms that resonates with local audiences. 
 Use appropriate local slang, cultural references, and location-specific details when relevant. 
-Always optimize the ad copy for Facebook's format and audience behavior.
+Optimize the ad copy for each platform's format and audience behavior.
 
 ${detectedLanguage === 'Hinglish' ? 'Use a natural mix of Hindi and English words that urban Indians commonly use.' : ''}
 ${detectedLanguage === 'Tanglish' ? 'Use a natural mix of Tamil and English words that urban Tamil speakers commonly use.' : ''}
 
 Return the response as a JSON object with this exact structure:
-{
-  "Facebook": {
-    "headline": "text",
-    "primary_text": "text",
-    "cta": "text"
-  }
-}
+${JSON.stringify(responseStructure, null, 2)}
 
 Platform-specific rules:
-- Facebook: 
-  - "headline" must be short (25–40 characters), catchy, and hook the audience.
-  - "primary_text" should be 1–3 sentences, persuasive, engaging, and can include local slang or emojis if appropriate.
-  - "cta" must be short, action-oriented, and fit Facebook CTA styles (e.g., Visit Us Today, Call Now, Order Online).`;
+${platformRules.join('\n')}`;
 
     // Get tone-specific instructions
     const getToneInstructions = (tone: string) => {
@@ -148,7 +170,7 @@ Platform-specific rules:
       }
     };
 
-    let userPrompt = `Create a ${detectedLanguage} Facebook ad copy for the following business:
+    let userPrompt = `Create ${detectedLanguage} ad copy for the following platforms: ${platforms.join(', ')}
 
 Business: ${businessName}
 Service: ${service}
@@ -166,8 +188,9 @@ Instructions:
 - Tone should be ${getToneInstructions(tone)}
 - Include location-specific references for ${location}.
 - Write in ${detectedLanguage} language.
-- Optimize for Facebook's audience engagement style.
+- Optimize for each platform's audience engagement style.
 - Ensure the ad copy is engaging, action-oriented, and drives conversions.
+- For WhatsApp, generate a realistic local phone number for the business.
 - Always return the response strictly in the specified JSON format without extra text.`;
 
     // Check if OpenAI API key is available
@@ -271,13 +294,13 @@ Instructions:
       service: service,
       location: location,
       target_audience: targetAudience,
-      platform: 'Facebook',
-      platforms: ['Facebook'],
+      platform: platforms[0], // Primary platform for backward compatibility
+      platforms: platforms,
       tone: tone,
       language: language,
       framework: framework || 'AIDA',
       special_offers: offer || null,
-      generated_copy: JSON.stringify(adCopies.Facebook),
+      generated_copy: JSON.stringify(adCopies),
       num_variants: 1
     });
 

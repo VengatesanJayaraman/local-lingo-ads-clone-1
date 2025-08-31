@@ -27,12 +27,16 @@ const formSchema = z.object({
   tone: z.string().min(1, "Tone is required"),
   language: z.string().min(1, "Language is required"),
   framework: z.string().min(1, "Framework is required"),
+  platforms: z.array(z.string()).min(1, "Please select at least one platform"),
 });
 
 export function AdGeneratorForm() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResults, setGeneratedResults] = useState<{
-    adCopies: { Facebook: { headline: string; primary_text: string; cta: string } };
+    adCopies: { 
+      Facebook?: { headline: string; primary_text: string; cta: string };
+      WhatsApp?: { message_text: string; business_name: string; phone_number: string; cta_text: string };
+    };
     remainingCredits: number;
   } | null>(null);
   const { toast } = useToast();
@@ -50,6 +54,7 @@ export function AdGeneratorForm() {
       tone: "friendly",
       language: "English",
       framework: "AIDA",
+      platforms: ["Facebook"],
     },
   });
   
@@ -321,6 +326,51 @@ export function AdGeneratorForm() {
                           <SelectItem value="Benefits">Benefits-focused</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="platforms"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Choose Platforms</FormLabel>
+                      <FormControl>
+                        <div className="flex gap-4">
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="facebook"
+                              checked={field.value?.includes("Facebook")}
+                              onCheckedChange={(checked) => {
+                                const current = field.value || [];
+                                if (checked) {
+                                  field.onChange([...current, "Facebook"]);
+                                } else {
+                                  field.onChange(current.filter(p => p !== "Facebook"));
+                                }
+                              }}
+                            />
+                            <Label htmlFor="facebook">Facebook</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="whatsapp"
+                              checked={field.value?.includes("WhatsApp")}
+                              onCheckedChange={(checked) => {
+                                const current = field.value || [];
+                                if (checked) {
+                                  field.onChange([...current, "WhatsApp"]);
+                                } else {
+                                  field.onChange(current.filter(p => p !== "WhatsApp"));
+                                }
+                              }}
+                            />
+                            <Label htmlFor="whatsapp">WhatsApp</Label>
+                          </div>
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
