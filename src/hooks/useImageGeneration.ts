@@ -7,6 +7,7 @@ interface GenerateImageParams {
   businessName?: string;
   businessType?: string;
   platform: string;
+  originalInputs?: any;
 }
 
 interface ImageGenerationResult {
@@ -28,7 +29,8 @@ export const useImageGeneration = () => {
           adCopy: params.adCopy,
           businessName: params.businessName,
           businessType: params.businessType,
-          platform: params.platform
+          platform: params.platform,
+          originalInputs: params.originalInputs
         }
       });
 

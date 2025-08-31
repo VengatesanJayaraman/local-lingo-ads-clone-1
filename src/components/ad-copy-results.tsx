@@ -119,7 +119,8 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
       adCopy,
       businessName: originalInputs.businessName,
       businessType: originalInputs.service,
-      platform
+      platform,
+      originalInputs
     });
 
     if (result?.imageUrl) {
