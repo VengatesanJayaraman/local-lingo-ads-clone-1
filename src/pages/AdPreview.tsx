@@ -265,9 +265,9 @@ Call to Action: ${whatsapp.cta_text}`;
         </div>
 
         <div className="space-y-8">
-          {/* Facebook Ad Section */}
-          {facebook && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          {/* Previews Row */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {facebook && (
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold mb-4">Facebook Ad Preview</h2>
                 <FacebookAdPreview 
@@ -275,6 +275,22 @@ Call to Action: ${whatsapp.cta_text}`;
                   businessName={adCopy.business_name} 
                 />
               </div>
+            )}
+            {whatsapp && (
+              <div className="space-y-6">
+                <h2 className="text-2xl font-bold mb-4">WhatsApp Ad Preview</h2>
+                <WhatsAppAdPreview 
+                  adCopy={whatsapp} 
+                  businessName={adCopy.business_name} 
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Details Row */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Facebook Ad Details */}
+            {facebook && (
               <Card>
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-3">
@@ -287,7 +303,6 @@ Call to Action: ${whatsapp.cta_text}`;
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* ... keep existing code (Facebook details) */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h4 className="font-semibold text-foreground">Headline</h4>
@@ -318,31 +333,31 @@ Call to Action: ${whatsapp.cta_text}`;
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-foreground">Primary Text</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          {facebook.primary_text.length}/125 characters
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(facebook.primary_text);
-                            toast({
-                              title: "Copied!",
-                              description: "Primary text copied to clipboard",
-                            });
-                          }}
-                          className="h-8 w-8 p-0"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    </div>
+                   <div className="space-y-3">
+                     <div className="flex items-center justify-between">
+                       <h4 className="font-semibold text-foreground">Primary Text</h4>
+                       <div className="flex items-center gap-2">
+                         <span className="text-sm text-muted-foreground">
+                           {facebook.primary_text.length}/125 characters
+                         </span>
+                         <Button 
+                           size="sm" 
+                           variant="outline"
+                           onClick={() => {
+                             navigator.clipboard.writeText(facebook.primary_text);
+                             toast({
+                               title: "Copied!",
+                               description: "Primary text copied to clipboard",
+                             });
+                           }}
+                           className="h-8 w-8 p-0"
+                         >
+                           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                           </svg>
+                         </Button>
+                       </div>
+                     </div>
                     <div className="p-4 bg-muted/30 rounded-md border-l-4 border-red-500">
                       <p className="text-sm leading-relaxed">{facebook.primary_text}</p>
                     </div>
@@ -379,19 +394,10 @@ Call to Action: ${whatsapp.cta_text}`;
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          )}
+            )}
 
-          {/* WhatsApp Ad Section */}
-          {whatsapp && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-              <div className="space-y-6">
-                <h2 className="text-2xl font-bold mb-4">WhatsApp Ad Preview</h2>
-                <WhatsAppAdPreview 
-                  adCopy={whatsapp} 
-                  businessName={adCopy.business_name} 
-                />
-              </div>
+            {/* WhatsApp Ad Details */}
+            {whatsapp && (
               <Card>
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-3">
@@ -480,8 +486,8 @@ Call to Action: ${whatsapp.cta_text}`;
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Campaign Information - Tag Style */}
           <div className="space-y-4">
