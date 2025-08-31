@@ -117,17 +117,17 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
         <div className="flex items-center justify-between mb-8">
           <div>
             <Button
-              variant="ghost"
+              size="lg"
               onClick={() => onRegenerate(originalInputs)}
-              className="mb-4"
+              className="mb-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 animate-pulse"
               disabled={isRegenerating || remainingCredits < 1}
             >
               {isRegenerating ? (
-                <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
+                <RotateCcw className="w-5 h-5 mr-2 animate-spin" />
               ) : (
-                <RotateCcw className="w-4 h-4 mr-2" />
+                <RotateCcw className="w-5 h-5 mr-2" />
               )}
-              {isRegenerating ? "Regenerating..." : "Regenerate"}
+              {isRegenerating ? "Regenerating..." : "✨ Regenerate"}
             </Button>
             <h2 className="text-3xl font-bold">Generated Ad Copies</h2>
             <p className="text-muted-foreground mt-2">
