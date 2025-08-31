@@ -85,7 +85,7 @@ ${adCopy.cta_text}`;
 
       <Card className="max-w-sm mx-auto">
         <CardContent className="p-0">
-          {/* WhatsApp Chat Interface */}
+          {/* Chat Interface */}
           <div className="bg-green-500 text-white p-3 rounded-t-lg">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
@@ -191,7 +191,7 @@ ${adCopy.cta_text}`;
             </div>
           </div>
 
-          {/* WhatsApp Input Area */}
+          {/* Input Area */}
           <div className="bg-gray-200 p-3 rounded-b-lg">
             <div className="bg-white rounded-full px-4 py-2 flex items-center gap-2">
               <span className="text-gray-500 text-sm">Type a message...</span>
@@ -207,7 +207,7 @@ ${adCopy.cta_text}`;
         <div className="text-center">
           <Button onClick={copyCompleteAd} className="bg-green-600 hover:bg-green-700">
             <Copy className="w-4 h-4 mr-2" />
-            Copy All WhatsApp Content
+            Copy All Content
           </Button>
         </div>
       )}

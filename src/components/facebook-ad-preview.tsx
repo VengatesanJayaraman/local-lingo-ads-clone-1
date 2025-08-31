@@ -78,10 +78,10 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
         </div>
       </div>
 
-      {/* Facebook Ad Preview */}
+      {/* Ad Preview */}
       <div className="max-w-md mx-auto bg-background border rounded-lg shadow-sm overflow-hidden">
 
-      {/* Facebook Ad Structure */}
+      {/* Ad Structure */}
       <div className="bg-background">
         {/* Profile Header */}
         <div className="p-3 flex items-center gap-3">
@@ -181,7 +181,7 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
           </div>
         </div>
 
-        {/* Facebook Interaction Bar */}
+        {/* Interaction Bar */}
         <div className="border-t px-3 py-2">
           <div className="flex items-center justify-between text-muted-foreground">
             <div className="flex items-center gap-4">
