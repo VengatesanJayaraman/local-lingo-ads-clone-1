@@ -16,11 +16,20 @@ const Dashboard = () => {
   const totalAdCopies = getAdCopiesCount();
   const successRate = totalAdCopies > 0 ? Math.round((totalAdCopies / (totalAdCopies + 2)) * 100) : 0;
 
+  const getWelcomeMessage = () => {
+    if (profileLoading) return "Welcome back!";
+    if (profile?.full_name) {
+      const firstName = profile.full_name.split(' ')[0];
+      return `Welcome back, ${firstName}!`;
+    }
+    return "Welcome back!";
+  };
+
   return (
     <AuthenticatedLayout>
       <div className="container mx-auto px-6 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Welcome back!</h1>
+          <h1 className="text-3xl font-bold mb-2">{getWelcomeMessage()}</h1>
           <p className="text-muted-foreground">Ready to create some amazing ad copy?</p>
         </div>
 
