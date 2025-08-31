@@ -17,7 +17,6 @@ interface FacebookAdPreviewProps {
 
 export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: FacebookAdPreviewProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
-  const [viewMode, setViewMode] = useState<'preview' | 'edit'>('preview');
   const { toast } = useToast();
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -53,29 +52,9 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
   return (
     <div className="space-y-4">
       {/* Title Section */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Facebook className="w-5 h-5 text-blue-600" />
-          <h3 className="text-lg font-semibold">Facebook Ad Preview</h3>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant={viewMode === 'preview' ? 'default' : 'outline'}
-            onClick={() => setViewMode('preview')}
-            className="text-xs h-8 px-4 rounded-md"
-          >
-            Preview
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === 'edit' ? 'default' : 'outline'}
-            onClick={() => setViewMode('edit')}
-            className="text-xs h-8 px-4 rounded-md"
-          >
-            Edit
-          </Button>
-        </div>
+      <div className="flex items-center gap-2">
+        <Facebook className="w-5 h-5 text-blue-600" />
+        <h3 className="text-lg font-semibold">Facebook Ad Preview</h3>
       </div>
 
       {/* Facebook Ad Preview */}
@@ -111,20 +90,6 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
         <div className="px-3 pb-3">
           <p className="text-sm text-gray-900 leading-relaxed">
             {adCopy.primary_text}
-            {viewMode === 'edit' && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => copyToClipboard(adCopy.primary_text, "Primary text")}
-                className="ml-2 h-5 w-5 p-0 inline-flex"
-              >
-                {copiedTexts.has(adCopy.primary_text) ? (
-                  <Check className="w-3 h-3 text-green-600" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-              </Button>
-            )}
           </p>
         </div>
 
@@ -142,20 +107,6 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
         <div className="p-3 pb-2">
           <h3 className="font-semibold text-gray-900 text-base leading-tight">
             {adCopy.headline}
-            {viewMode === 'edit' && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => copyToClipboard(adCopy.headline, "Headline")}
-                className="ml-2 h-5 w-5 p-0 inline-flex"
-              >
-                {copiedTexts.has(adCopy.headline) ? (
-                  <Check className="w-3 h-3 text-green-600" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-              </Button>
-            )}
           </h3>
         </div>
 
@@ -163,20 +114,6 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
         <div className="px-3 pb-3">
           <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md">
             {adCopy.cta}
-            {viewMode === 'edit' && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => copyToClipboard(adCopy.cta, "Call to action")}
-                className="ml-2 h-4 w-4 p-0 text-white hover:bg-blue-800"
-              >
-                {copiedTexts.has(adCopy.cta) ? (
-                  <Check className="w-3 h-3" />
-                ) : (
-                  <Copy className="w-3 h-3" />
-                )}
-              </Button>
-            )}
           </Button>
         </div>
 
@@ -200,20 +137,6 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
           </div>
         </div>
 
-        {/* Edit Mode: Copy All Button */}
-        {viewMode === 'edit' && (
-          <div className="p-3 border-t bg-gray-50 flex gap-2">
-            <Button 
-              onClick={copyCompleteAd}
-              variant="outline" 
-              size="sm"
-              className="flex-1"
-            >
-              <Copy className="w-3 h-3 mr-1" />
-              Copy All
-            </Button>
-          </div>
-        )}
       </div>
     </div>
   );

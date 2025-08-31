@@ -19,7 +19,6 @@ interface WhatsAppAdPreviewProps {
 
 export function WhatsAppAdPreview({ adCopy, businessName }: WhatsAppAdPreviewProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
-  const [viewMode, setViewMode] = useState<'preview' | 'edit'>('preview');
   const { toast } = useToast();
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -60,27 +59,10 @@ ${adCopy.cta_text}`;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <MessageCircle className="w-5 h-5 text-green-600" />
-          <h3 className="text-lg font-semibold">WhatsApp Preview</h3>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant={viewMode === 'preview' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setViewMode('preview')}
-          >
-            Preview
-          </Button>
-          <Button
-            variant={viewMode === 'edit' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setViewMode('edit')}
-          >
-            Edit Mode
-          </Button>
-        </div>
+      {/* Title Section */}
+      <div className="flex items-center gap-2">
+        <MessageCircle className="w-5 h-5 text-green-600" />
+        <h3 className="text-lg font-semibold">WhatsApp Preview</h3>
       </div>
 
       <Card className="max-w-sm">
@@ -93,102 +75,46 @@ ${adCopy.cta_text}`;
                   {(businessName || adCopy.business_name).charAt(0).toUpperCase()}
                 </span>
               </div>
-              <div>
-                <div className="font-semibold text-sm flex items-center gap-1">
-                  {businessName || adCopy.business_name}
-                  {viewMode === 'edit' && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => copyToClipboard(adCopy.business_name, "Business name")}
-                      className="h-4 w-4 p-0 text-white hover:bg-white/20"
-                    >
-                      {copiedTexts.has(adCopy.business_name) ? (
-                        <Check className="w-3 h-3" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                    </Button>
-                  )}
-                </div>
-                <div className="text-xs opacity-90 flex items-center gap-1">
-                  <Phone className="w-3 h-3" />
-                  {adCopy.phone_number}
-                  {viewMode === 'edit' && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => copyToClipboard(adCopy.phone_number, "Phone number")}
-                      className="h-4 w-4 p-0 text-white hover:bg-white/20"
-                    >
-                      {copiedTexts.has(adCopy.phone_number) ? (
-                        <Check className="w-3 h-3" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
-                    </Button>
-                  )}
-                </div>
+               <div>
+                 <div className="font-semibold text-sm">
+                   {businessName || adCopy.business_name}
+                 </div>
+                 <div className="text-xs opacity-90 flex items-center gap-1">
+                   <Phone className="w-3 h-3" />
+                   {adCopy.phone_number}
+                 </div>
               </div>
             </div>
           </div>
 
           {/* Chat Messages */}
           <div className="bg-gray-100 p-4 space-y-3 min-h-[200px]">
-            {/* Business Message */}
-            <div className="flex justify-end">
-              <div className="bg-green-500 text-white p-3 rounded-lg max-w-[80%] relative">
-                <p className="text-sm whitespace-pre-wrap">
-                  {adCopy.message_text}
-                </p>
-                {viewMode === 'edit' && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => copyToClipboard(adCopy.message_text, "Message text")}
-                    className="absolute -top-2 -right-2 h-6 w-6 p-0 bg-white text-green-600 hover:bg-gray-100"
-                  >
-                    {copiedTexts.has(adCopy.message_text) ? (
-                      <Check className="w-3 h-3" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                  </Button>
-                )}
-                <div className="text-xs opacity-75 mt-1">
-                  {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </div>
-              </div>
-            </div>
+             {/* Business Message */}
+             <div className="flex justify-end">
+               <div className="bg-green-500 text-white p-3 rounded-lg max-w-[80%]">
+                 <p className="text-sm whitespace-pre-wrap">
+                   {adCopy.message_text}
+                 </p>
+                 <div className="text-xs opacity-75 mt-1">
+                   {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                 </div>
+               </div>
+             </div>
 
-            {/* CTA Button Message */}
-            <div className="flex justify-end">
-              <div className="bg-blue-500 text-white p-3 rounded-lg max-w-[80%] relative">
-                <div className="flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4" />
-                  <span className="text-sm font-medium">
-                    {adCopy.cta_text}
-                  </span>
-                </div>
-                {viewMode === 'edit' && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => copyToClipboard(adCopy.cta_text, "CTA text")}
-                    className="absolute -top-2 -right-2 h-6 w-6 p-0 bg-white text-blue-600 hover:bg-gray-100"
-                  >
-                    {copiedTexts.has(adCopy.cta_text) ? (
-                      <Check className="w-3 h-3" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                  </Button>
-                )}
-                <div className="text-xs opacity-75 mt-1">
-                  {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </div>
-              </div>
-            </div>
+             {/* CTA Button Message */}
+             <div className="flex justify-end">
+               <div className="bg-blue-500 text-white p-3 rounded-lg max-w-[80%]">
+                 <div className="flex items-center gap-2">
+                   <MessageCircle className="w-4 h-4" />
+                   <span className="text-sm font-medium">
+                     {adCopy.cta_text}
+                   </span>
+                 </div>
+                 <div className="text-xs opacity-75 mt-1">
+                   {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                 </div>
+               </div>
+             </div>
           </div>
 
           {/* Input Area */}
@@ -203,14 +129,6 @@ ${adCopy.cta_text}`;
         </CardContent>
       </Card>
 
-      {viewMode === 'edit' && (
-        <div className="text-center">
-          <Button onClick={copyCompleteAd} className="bg-green-600 hover:bg-green-700">
-            <Copy className="w-4 h-4 mr-2" />
-            Copy All Content
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
