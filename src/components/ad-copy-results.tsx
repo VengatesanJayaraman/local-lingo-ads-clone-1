@@ -170,9 +170,9 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
           </div>
         </div>
 
-          <div className="space-y-12">
-            {/* Generate Image Button */}
-            <div className="text-center mb-8">
+            <div className="space-y-12">
+            {/* Image Generation Section */}
+            <div className="text-center space-y-4">
               <Button
                 size="lg"
                 variant="outline"
@@ -192,6 +192,32 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                   </>
                 )}
               </Button>
+              
+              {generatedImage && (
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      const { downloadImage } = await import("@/utils/downloadImage");
+                      await downloadImage(generatedImage, `${originalInputs.businessName}-ad-image`);
+                      toast({
+                        title: "Downloaded!",
+                        description: "Image has been downloaded successfully",
+                      });
+                    } catch (error) {
+                      toast({
+                        title: "Error",
+                        description: "Failed to download image",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                  className="ml-4"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Download Image
+                </Button>
+              )}
             </div>
 
             {/* Previews Section */}

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Copy, Check, MoreHorizontal, ThumbsUp, MessageCircle, Share, Facebook } from "lucide-react";
+import { Copy, Check, MoreHorizontal, ThumbsUp, MessageCircle, Share, Facebook, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { downloadImage } from "@/utils/downloadImage";
 
 interface FacebookAd {
   headline: string;
@@ -50,6 +51,24 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business", imag
     copyToClipboard(completeAd, "Complete ad");
   };
 
+  const handleDownloadImage = async () => {
+    if (!imageUrl) return;
+    
+    try {
+      await downloadImage(imageUrl, `${businessName}-facebook-ad-image`);
+      toast({
+        title: "Downloaded!",
+        description: "Image has been downloaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to download image",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Title Section */}
@@ -95,13 +114,23 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business", imag
         </div>
 
         {/* Image/Video */}
-        <div className="bg-gray-100 h-48 flex items-center justify-center border-t border-b border-gray-100">
+        <div className="bg-gray-100 h-48 flex items-center justify-center border-t border-b border-gray-100 relative">
           {imageUrl ? (
-            <img 
-              src={imageUrl} 
-              alt="Facebook ad image"
-              className="w-full h-48 object-cover"
-            />
+            <>
+              <img 
+                src={imageUrl} 
+                alt="Facebook ad image"
+                className="w-full h-48 object-cover"
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={handleDownloadImage}
+                className="absolute top-2 right-2 h-8 w-8 p-0 bg-black/50 hover:bg-black/70 text-white border-0"
+              >
+                <Download className="w-4 h-4" />
+              </Button>
+            </>
           ) : (
             <div className="text-center">
               <div className="w-12 h-12 bg-gray-300 rounded-lg flex items-center justify-center mx-auto mb-2">
