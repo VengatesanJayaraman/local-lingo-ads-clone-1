@@ -48,36 +48,29 @@ serve(async (req) => {
     
     // Check if we have Facebook ad copy structure
     if (adCopy.headline && adCopy.primary_text) {
-      imagePrompt = `Create a highly realistic, professional advertisement image for ${businessName || 'a business'}, a ${service} business${location ? ` in ${location}` : ''}.
+      imagePrompt = `Generate a highly realistic Facebook advertisement image for ${businessName || 'a business'}, a ${service} business${location ? ` in ${location}` : ''}.
 
-Advertisement Context:
+Use the following advertisement context:
 - Headline: "${adCopy.headline}"
 - Message: "${adCopy.primary_text}"
 - Target Audience: ${targetAudience}
 - Special Offer: ${offer || 'None'}
 
-Visual Style:
-- Ultra-realistic, high-resolution photography style (like DSLR ad shoot).
-- Natural lighting, vibrant colors, authentic everyday atmosphere.
-- Must feel like a real local photo, not stock or cartoonish.
-- Perfect for both Facebook and WhatsApp advertising.
-
-Scene Requirements:
-- Show a real-life setting${location ? ` in ${location}, with visual cues of the region (e.g., local shop design, street signs, cultural elements)` : ' with authentic local atmosphere'}.
-- Include people from the ${targetAudience} demographic naturally interacting with the ${service}.
-- Show them engaging with the service authentically (e.g., enjoying products, using services naturally).
-${location ? `- Subtle background details that make it feel rooted in ${location} (e.g., local storefronts, regional clothing, cultural elements).` : '- Authentic local business environment with genuine cultural elements.'}
-${offer ? `- Highlight the ${offer} visually in a natural way within the scene.` : ''}
-
-Mood & Colors:
-- ${tone === 'casual' ? 'Friendly and Approachable' : tone === 'professional' ? 'Clean and Trustworthy' : 'Exciting and Energetic'} based on tone.
-- Warm, inviting colors that look great on social media.
-- Composition suitable for both Facebook and WhatsApp formats.
+Image Requirements:
+- Ultra-realistic, high-resolution photography style (like a DSLR professional shoot).
+- Natural lighting, vibrant colors, and an authentic everyday${location ? ' Indian' : ''} atmosphere.
+${location ? `- The setting must clearly reflect ${location}, with visual cues such as local shop design, regional clothing, street signs, or cultural elements.` : '- The setting must reflect an authentic local atmosphere with appropriate cultural elements.'}
+- Include people who look like ${targetAudience} (e.g.,${location ? ' Indian college students, families, or working professionals' : ' local college students, families, or working professionals'}).
+- Show them engaging with the ${service} naturally, in a friendly and relatable way.
+${offer && offer !== 'None' ? `- Visually represent the ${offer} (e.g., if Buy 1 Get 1 Free, show two products served together or a celebratory vibe).` : ''}
+- Mood and colors should align with the ad's tone: ${tone === 'casual' ? 'Friendly and Approachable' : tone === 'professional' ? 'Clean and Trustworthy' : 'Exciting and Energetic'}.
+- Must look perfect for Facebook's ad format: eye-catching, scroll-stopping, yet professional.
 
 Restrictions:
-- No artificial text overlays in the image.
-- Avoid Western-style stock models. People should look like everyday locals${location ? ` in ${location}` : ''}.
-- Must look like a professionally shot ad campaign from a real local business.`;
+- Do NOT include artificial text overlays or banners in the image.
+- Avoid Western-style stock models or foreign backdrops.
+- People should look like real everyday locals${location ? ` in ${location}` : ''}.
+- The final output must look like a genuine ad campaign photo for ${businessName || 'the business'}.`;
 
     } else if (adCopy.message_text) {
       imagePrompt = `Create a highly realistic, professional advertisement image for ${businessName || adCopy.business_name || 'a business'}, a ${service} business.
