@@ -17,12 +17,12 @@ const Dashboard = () => {
   const successRate = totalAdCopies > 0 ? Math.round((totalAdCopies / (totalAdCopies + 2)) * 100) : 0;
 
   const getWelcomeMessage = () => {
-    if (profileLoading) return "Welcome back!";
+    if (profileLoading) return "Welcome!";
     if (profile?.full_name) {
       const firstName = profile.full_name.split(' ')[0];
-      return `Welcome back, ${firstName}!`;
+      return `Welcome, ${firstName}!`;
     }
-    return "Welcome back!";
+    return "Welcome!";
   };
 
   return (
