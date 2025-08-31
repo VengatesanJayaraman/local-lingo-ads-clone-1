@@ -112,74 +112,70 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
   };
 
   return (
-    <section className="py-16 px-6 bg-secondary/30 min-h-screen">
+    <section className="py-12 px-6 bg-secondary/20 min-h-screen">
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <div>
+        {/* Header Section - Cleaner Layout */}
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold mb-3">Generated Ad Copies</h2>
+          <p className="text-muted-foreground mb-6">
+            Your AI-generated ad copies are ready! Copy text with one click.
+          </p>
+          
+          {/* Action Buttons Row */}
+          <div className="flex items-center justify-center gap-4 flex-wrap">
             <Button
               size="lg"
               onClick={() => onRegenerate(originalInputs)}
-              className="mb-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 animate-pulse"
+              className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
               disabled={isRegenerating || remainingCredits < 1}
             >
               {isRegenerating ? (
-                <RotateCcw className="w-5 h-5 mr-2 animate-spin" />
+                <RotateCcw className="w-4 h-4 mr-2 animate-spin" />
               ) : (
-                <RotateCcw className="w-5 h-5 mr-2" />
+                <RotateCcw className="w-4 h-4 mr-2" />
               )}
-              {isRegenerating ? "Regenerating..." : "✨ Regenerate"}
+              {isRegenerating ? "Regenerating..." : "Regenerate"}
             </Button>
-            <h2 className="text-3xl font-bold">Generated Ad Copies</h2>
-            <p className="text-muted-foreground mt-2">
-              Your AI-generated ad copies are ready! Click to copy any text.
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Badge variant="secondary" className="flex items-center gap-2">
-              Credits Remaining: {remainingCredits}
-            </Badge>
+            
             <Button onClick={exportAllCopies} variant="outline">
               <Download className="w-4 h-4 mr-2" />
               Export All
             </Button>
+            
+            <Badge variant="secondary" className="px-4 py-2">
+              Credits: {remainingCredits}
+            </Badge>
           </div>
         </div>
 
-        <div className="space-y-8">
-          {/* Previews Row */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {adCopies.Facebook && (
-              <div>
-                <FacebookAdPreview adCopy={adCopies.Facebook} />
-              </div>
-            )}
-            {adCopies.WhatsApp && (
-              <div>
-                <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
-              </div>
-            )}
+        <div className="space-y-12">
+          {/* Previews Section */}
+          <div className="grid gap-8 lg:grid-cols-2">
+            {adCopies.Facebook && <FacebookAdPreview adCopy={adCopies.Facebook} />}
+            {adCopies.WhatsApp && <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />}
           </div>
 
-          {/* Details Row */}
-          <div className="grid gap-6 lg:grid-cols-2">
+          {/* Copy Details Section */}
+          <div className="grid gap-8 lg:grid-cols-2">
             {/* Facebook Ad Details */}
             {adCopies.Facebook && (
-              <Card className="shadow-accent">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              <Card className="border-muted/50">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <Badge variant="default">Facebook</Badge>
-                    <span className="text-sm text-muted-foreground">
-                      Ad Copy Details
-                    </span>
+                    Copy Details
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid gap-4">
-                    {/* Headline Stats */}
-                    <div className="p-3 bg-muted/20 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
+                  <div className="space-y-4">
+                    {/* Headline */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">Headline</span>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">Headline</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {adCopies.Facebook.headline.length} chars
+                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -193,29 +189,20 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {adCopies.Facebook.headline.length}/40 characters
-                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {adCopies.Facebook.headline}
-                      </p>
-                      <div className="w-full bg-muted rounded-full h-1 mt-2">
-                        <div 
-                          className="bg-primary h-1 rounded-full transition-all" 
-                          style={{ 
-                            width: `${Math.min((adCopies.Facebook.headline.length / 40) * 100, 100)}%`,
-                            backgroundColor: adCopies.Facebook.headline.length > 40 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                          }}
-                        />
+                      <div className="p-3 bg-muted/30 rounded-md">
+                        <p className="text-sm">{adCopies.Facebook.headline}</p>
                       </div>
                     </div>
 
-                    {/* Primary Text Stats */}
-                    <div className="p-3 bg-muted/20 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
+                    {/* Primary Text */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">Primary Text</span>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">Primary Text</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {adCopies.Facebook.primary_text.length} chars
+                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -229,29 +216,20 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {adCopies.Facebook.primary_text.length}/125 characters
-                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-3">
-                        {adCopies.Facebook.primary_text}
-                      </p>
-                      <div className="w-full bg-muted rounded-full h-1 mt-2">
-                        <div 
-                          className="bg-primary h-1 rounded-full transition-all" 
-                          style={{ 
-                            width: `${Math.min((adCopies.Facebook.primary_text.length / 125) * 100, 100)}%`,
-                            backgroundColor: adCopies.Facebook.primary_text.length > 125 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                          }}
-                        />
+                      <div className="p-3 bg-muted/30 rounded-md">
+                        <p className="text-sm leading-relaxed">{adCopies.Facebook.primary_text}</p>
                       </div>
                     </div>
 
-                    {/* CTA Stats */}
-                    <div className="p-3 bg-muted/20 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
+                    {/* Call to Action */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">Call to Action</span>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">Call to Action</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {adCopies.Facebook.cta.length} chars
+                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -265,21 +243,9 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {adCopies.Facebook.cta.length}/20 characters
-                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {adCopies.Facebook.cta}
-                      </p>
-                      <div className="w-full bg-muted rounded-full h-1 mt-2">
-                        <div 
-                          className="bg-primary h-1 rounded-full transition-all" 
-                          style={{ 
-                            width: `${Math.min((adCopies.Facebook.cta.length / 20) * 100, 100)}%`,
-                            backgroundColor: adCopies.Facebook.cta.length > 20 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                          }}
-                        />
+                      <div className="p-3 bg-muted/30 rounded-md">
+                        <p className="text-sm">{adCopies.Facebook.cta}</p>
                       </div>
                     </div>
                   </div>
@@ -289,22 +255,23 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
 
             {/* WhatsApp Ad Details */}
             {adCopies.WhatsApp && (
-              <Card className="shadow-accent">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              <Card className="border-muted/50">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <Badge variant="default" className="bg-green-600">WhatsApp</Badge>
-                    <span className="text-sm text-muted-foreground">
-                      Ad Copy Details
-                    </span>
+                    Copy Details
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid gap-4">
-                    {/* Message Text Stats */}
-                    <div className="p-3 bg-muted/20 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
+                  <div className="space-y-4">
+                    {/* Message Text */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">Message Text</span>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">Message Text</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {adCopies.WhatsApp.message_text.length} chars
+                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -318,29 +285,17 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {adCopies.WhatsApp.message_text.length}/160 characters
-                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-3">
-                        {adCopies.WhatsApp.message_text}
-                      </p>
-                      <div className="w-full bg-muted rounded-full h-1 mt-2">
-                        <div 
-                          className="bg-primary h-1 rounded-full transition-all" 
-                          style={{ 
-                            width: `${Math.min((adCopies.WhatsApp.message_text.length / 160) * 100, 100)}%`,
-                            backgroundColor: adCopies.WhatsApp.message_text.length > 160 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                          }}
-                        />
+                      <div className="p-3 bg-muted/30 rounded-md">
+                        <p className="text-sm leading-relaxed">{adCopies.WhatsApp.message_text}</p>
                       </div>
                     </div>
 
-                    {/* Business Name & Phone */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3 bg-muted/20 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="outline" className="text-xs">Business</Badge>
+                    {/* Business Details */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Business</span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -354,13 +309,14 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          {adCopies.WhatsApp.business_name}
-                        </p>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm">{adCopies.WhatsApp.business_name}</p>
+                        </div>
                       </div>
-                      <div className="p-3 bg-muted/20 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="outline" className="text-xs">Phone</Badge>
+                      
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Phone</span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -374,17 +330,20 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          {adCopies.WhatsApp.phone_number}
-                        </p>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm">{adCopies.WhatsApp.phone_number}</p>
+                        </div>
                       </div>
                     </div>
 
-                    {/* CTA Text */}
-                    <div className="p-3 bg-muted/20 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
+                    {/* Call to Action */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium text-muted-foreground">Call to Action</span>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">Call to Action</Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {adCopies.WhatsApp.cta_text.length} chars
+                          </span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -398,21 +357,9 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
                             )}
                           </Button>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {adCopies.WhatsApp.cta_text.length}/30 characters
-                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground">
-                        {adCopies.WhatsApp.cta_text}
-                      </p>
-                      <div className="w-full bg-muted rounded-full h-1 mt-2">
-                        <div 
-                          className="bg-primary h-1 rounded-full transition-all" 
-                          style={{ 
-                            width: `${Math.min((adCopies.WhatsApp.cta_text.length / 30) * 100, 100)}%`,
-                            backgroundColor: adCopies.WhatsApp.cta_text.length > 30 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                          }}
-                        />
+                      <div className="p-3 bg-muted/30 rounded-md">
+                        <p className="text-sm">{adCopies.WhatsApp.cta_text}</p>
                       </div>
                     </div>
                   </div>
