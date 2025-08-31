@@ -142,12 +142,12 @@ Restrictions:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-image-1',
+        model: 'dall-e-3',
         prompt: imagePrompt,
         n: 1,
         size: '1024x1024',
-        quality: 'high',
-        output_format: 'png'
+        quality: 'hd',
+        response_format: 'url'
       }),
     });
 
@@ -160,16 +160,12 @@ Restrictions:
     const data = await response.json();
     console.log('Image generation response received');
 
-    // gpt-image-1 returns base64 data instead of URL
+    // DALL-E 3 returns URL directly
     const imageData = data.data[0];
-    
-    // Convert base64 to data URL for immediate use
-    const base64Image = imageData.b64_json;
-    const imageUrl = `data:image/png;base64,${base64Image}`;
     
     return new Response(
       JSON.stringify({ 
-        imageUrl: imageUrl,
+        imageUrl: imageData.url,
         prompt: imagePrompt 
       }),
       {
