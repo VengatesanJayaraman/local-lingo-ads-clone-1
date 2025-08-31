@@ -79,7 +79,7 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
       </div>
 
       {/* Facebook Ad Preview */}
-      <div className="max-w-md mx-auto bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+      <div className="max-w-md bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         {/* Profile Header */}
         <div className="p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">

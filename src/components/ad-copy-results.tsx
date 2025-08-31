@@ -150,13 +150,21 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
 
         <div className="space-y-12">
           {/* Previews Section */}
-          <div className="grid gap-8 lg:grid-cols-2">
-            {adCopies.Facebook && <FacebookAdPreview adCopy={adCopies.Facebook} />}
-            {adCopies.WhatsApp && <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />}
+          <div className="grid gap-12 lg:grid-cols-2 items-start">
+            {adCopies.Facebook && (
+              <div className="flex justify-start">
+                <FacebookAdPreview adCopy={adCopies.Facebook} />
+              </div>
+            )}
+            {adCopies.WhatsApp && (
+              <div className="flex justify-start">
+                <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
+              </div>
+            )}
           </div>
 
           {/* Copy Details Section */}
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid gap-12 lg:grid-cols-2 items-start">
             {/* Facebook Ad Details */}
             {adCopies.Facebook && (
               <Card className="border-muted/50">

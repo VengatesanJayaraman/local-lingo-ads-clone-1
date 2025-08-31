@@ -83,7 +83,7 @@ ${adCopy.cta_text}`;
         </div>
       </div>
 
-      <Card className="max-w-sm mx-auto">
+      <Card className="max-w-sm">
         <CardContent className="p-0">
           {/* Chat Interface */}
           <div className="bg-green-500 text-white p-3 rounded-t-lg">
