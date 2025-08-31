@@ -234,319 +234,300 @@ Call to Action: ${whatsapp.cta_text}`;
 
   return (
     <AuthenticatedLayout>
-      <div className="container mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold">{adCopy.business_name} - Facebook Ad</h1>
-            <p className="text-muted-foreground">
+      <section className="py-12 px-6 bg-secondary/20 min-h-screen">
+        <div className="max-w-6xl mx-auto">
+          {/* Header Section - Cleaner Layout */}
+          <div className="text-center mb-12">
+            <h1 className="text-3xl font-bold mb-3">{adCopy.business_name} - Ad Preview</h1>
+            <p className="text-muted-foreground mb-6">
               Created on {new Date(adCopy.created_at).toLocaleDateString()}
             </p>
-          </div>
-          
-          <div className="flex gap-2">
-            <Button 
-              variant="outline" 
-              onClick={() => navigate('/my-copies')}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to My Copies
-            </Button>
-            <Button variant="outline" onClick={exportAdCopy}>
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </Button>
-            <Button onClick={() => navigate('/generate')}>
-              <Edit className="w-4 h-4 mr-2" />
-              Create New
-            </Button>
-          </div>
-        </div>
-
-        <div className="space-y-8">
-          {/* Previews Row */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {facebook && (
-              <div className="space-y-6">
-                <h2 className="text-2xl font-bold mb-4">Facebook Ad Preview</h2>
-                <FacebookAdPreview 
-                  adCopy={facebook} 
-                  businessName={adCopy.business_name} 
-                />
-              </div>
-            )}
-            {whatsapp && (
-              <div className="space-y-6">
-                <h2 className="text-2xl font-bold mb-4">WhatsApp Ad Preview</h2>
-                <WhatsAppAdPreview 
-                  adCopy={whatsapp} 
-                  businessName={adCopy.business_name} 
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Details Row */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* Facebook Ad Details */}
-            {facebook && (
-              <Card>
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-3">
-                    <Badge variant="default" className="bg-orange-500 hover:bg-orange-600 text-white">
-                      Facebook
-                    </Badge>
-                    <CardTitle className="text-xl font-semibold text-muted-foreground">
-                      Ad Copy Details
-                    </CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-foreground">Headline</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          {facebook.headline.length}/40 characters
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(facebook.headline);
-                            toast({
-                              title: "Copied!",
-                              description: "Headline copied to clipboard",
-                            });
-                          }}
-                          className="h-8 w-8 p-0"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-md border-l-4 border-orange-500">
-                      <p className="text-sm font-medium">{facebook.headline}</p>
-                    </div>
-                  </div>
-
-                   <div className="space-y-3">
-                     <div className="flex items-center justify-between">
-                       <h4 className="font-semibold text-foreground">Primary Text</h4>
-                       <div className="flex items-center gap-2">
-                         <span className="text-sm text-muted-foreground">
-                           {facebook.primary_text.length}/125 characters
-                         </span>
-                         <Button 
-                           size="sm" 
-                           variant="outline"
-                           onClick={() => {
-                             navigator.clipboard.writeText(facebook.primary_text);
-                             toast({
-                               title: "Copied!",
-                               description: "Primary text copied to clipboard",
-                             });
-                           }}
-                           className="h-8 w-8 p-0"
-                         >
-                           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                           </svg>
-                         </Button>
-                       </div>
-                     </div>
-                    <div className="p-4 bg-muted/30 rounded-md border-l-4 border-red-500">
-                      <p className="text-sm leading-relaxed">{facebook.primary_text}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-foreground">Call to Action</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          {facebook.cta.length}/20 characters
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(facebook.cta);
-                            toast({
-                              title: "Copied!",
-                              description: "Call to action copied to clipboard",
-                            });
-                          }}
-                          className="h-8 w-8 p-0"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-md border-l-4 border-orange-500">
-                      <p className="text-sm font-medium">{facebook.cta}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* WhatsApp Ad Details */}
-            {whatsapp && (
-              <Card>
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-3">
-                    <Badge variant="default" className="bg-green-600 hover:bg-green-700 text-white">
-                      WhatsApp
-                    </Badge>
-                    <CardTitle className="text-xl font-semibold text-muted-foreground">
-                      Ad Copy Details
-                    </CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-foreground">Message Text</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          {whatsapp.message_text.length}/160 characters
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(whatsapp.message_text);
-                            toast({
-                              title: "Copied!",
-                              description: "Message text copied to clipboard",
-                            });
-                          }}
-                          className="h-8 w-8 p-0"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-md border-l-4 border-green-500">
-                      <p className="text-sm leading-relaxed">{whatsapp.message_text}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <h4 className="font-semibold text-foreground">Business Name</h4>
-                      <div className="p-3 bg-muted/30 rounded-md border-l-4 border-blue-500">
-                        <p className="text-sm">{whatsapp.business_name}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="font-semibold text-foreground">Phone Number</h4>
-                      <div className="p-3 bg-muted/30 rounded-md border-l-4 border-purple-500">
-                        <p className="text-sm">{whatsapp.phone_number}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-foreground">Call to Action</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">
-                          {whatsapp.cta_text.length}/30 characters
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            navigator.clipboard.writeText(whatsapp.cta_text);
-                            toast({
-                              title: "Copied!",
-                              description: "CTA text copied to clipboard",
-                            });
-                          }}
-                          className="h-8 w-8 p-0"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-md border-l-4 border-orange-500">
-                      <p className="text-sm font-medium">{whatsapp.cta_text}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          {/* Campaign Information - Tag Style */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-muted-foreground">Campaign Information</h3>
             
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="bg-background">
-                  <span className="text-xs text-muted-foreground mr-1">Business:</span>
-                  {adCopy.business_name}
-                </Badge>
-                <Badge variant="outline" className="bg-background">
-                  <span className="text-xs text-muted-foreground mr-1">Service:</span>
-                  {adCopy.service}
-                </Badge>
-                <Badge variant="outline" className="bg-background">
-                  <span className="text-xs text-muted-foreground mr-1">Platforms:</span>
-                  {adCopy.platforms?.join(', ') || adCopy.platform}
-                </Badge>
-              </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="bg-background">
-                  <span className="text-xs text-muted-foreground mr-1">Audience:</span>
-                  {adCopy.target_audience}
-                </Badge>
-                <Badge variant="outline" className="bg-background">
-                  <span className="text-xs text-muted-foreground mr-1">Tone:</span>
-                  {adCopy.tone}
-                </Badge>
-              </div>
-              
-              {(adCopy.location || adCopy.framework) && (
-                <div className="flex flex-wrap gap-2">
-                  {adCopy.location && (
-                    <Badge variant="outline" className="bg-background">
-                      <span className="text-xs text-muted-foreground mr-1">Location:</span>
-                      {adCopy.location}
-                    </Badge>
-                  )}
-                  {adCopy.framework && (
-                    <Badge variant="outline" className="bg-background">
-                      <span className="text-xs text-muted-foreground mr-1">Framework:</span>
-                      {adCopy.framework}
-                    </Badge>
-                  )}
+            {/* Action Buttons Row */}
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Button 
+                variant="outline" 
+                onClick={() => navigate('/my-copies')}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to My Copies
+              </Button>
+              <Button variant="outline" onClick={exportAdCopy}>
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+              <Button onClick={() => navigate('/generate')}>
+                <Edit className="w-4 h-4 mr-2" />
+                Create New
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-12">
+            {/* Previews Section */}
+            <div className="grid gap-12 lg:grid-cols-2 items-start">
+              {facebook && (
+                <div className="flex justify-start">
+                  <FacebookAdPreview 
+                    adCopy={facebook} 
+                    businessName={adCopy.business_name} 
+                  />
                 </div>
               )}
-              
-              {adCopy.special_offers && (
-                <div className="mt-3 pt-3 border-t border-border/50">
-                  <p className="text-xs text-muted-foreground mb-1">Special Offers:</p>
-                  <p className="text-sm bg-muted/30 p-2 rounded-md">{adCopy.special_offers}</p>
+              {whatsapp && (
+                <div className="flex justify-start">
+                  <WhatsAppAdPreview 
+                    adCopy={whatsapp} 
+                    businessName={adCopy.business_name} 
+                  />
                 </div>
+              )}
+            </div>
+
+            {/* Copy Details Section */}
+            <div className="grid gap-12 lg:grid-cols-2 items-start">
+              {/* Facebook Ad Details */}
+              {facebook && (
+                <Card className="border-muted/50">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <Badge variant="default">Facebook</Badge>
+                      Copy Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Headline */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Headline</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              {facebook.headline.length} chars
+                            </span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(facebook.headline);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Headline copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm">{facebook.headline}</p>
+                        </div>
+                      </div>
+
+                      {/* Primary Text */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Primary Text</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              {facebook.primary_text.length} chars
+                            </span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(facebook.primary_text);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Primary text copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm leading-relaxed">{facebook.primary_text}</p>
+                        </div>
+                      </div>
+
+                      {/* Call to Action */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Call to Action</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              {facebook.cta.length} chars
+                            </span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(facebook.cta);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Call to action copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm">{facebook.cta}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* WhatsApp Ad Details */}
+              {whatsapp && (
+                <Card className="border-muted/50">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <Badge variant="default" className="bg-green-600">WhatsApp</Badge>
+                      Copy Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Message Text */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Message Text</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              {whatsapp.message_text.length} chars
+                            </span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(whatsapp.message_text);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Message text copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm leading-relaxed">{whatsapp.message_text}</p>
+                        </div>
+                      </div>
+
+                      {/* Business Details */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-muted-foreground">Business</span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(whatsapp.business_name);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Business name copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                          <div className="p-3 bg-muted/30 rounded-md">
+                            <p className="text-sm">{whatsapp.business_name}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-muted-foreground">Phone</span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(whatsapp.phone_number);
+                                toast({
+                                  title: "Copied!",
+                                  description: "Phone number copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                          <div className="p-3 bg-muted/30 rounded-md">
+                            <p className="text-sm">{whatsapp.phone_number}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Call to Action */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-muted-foreground">Call to Action</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              {whatsapp.cta_text.length} chars
+                            </span>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => {
+                                navigator.clipboard.writeText(whatsapp.cta_text);
+                                toast({
+                                  title: "Copied!",
+                                  description: "CTA text copied to clipboard",
+                                });
+                              }}
+                              className="h-6 w-6 p-0"
+                            >
+                              <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="p-3 bg-muted/30 rounded-md">
+                          <p className="text-sm">{whatsapp.cta_text}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               )}
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </AuthenticatedLayout>
   );
 };
