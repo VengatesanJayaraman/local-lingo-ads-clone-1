@@ -45,7 +45,7 @@ interface AdCopyResultsProps {
 
 export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRegenerate, isRegenerating }: AdCopyResultsProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
-  const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
+  const [generatedImage, setGeneratedImage] = useState<string>("");
   const { toast } = useToast();
   const navigate = useNavigate();
   const { generateImage, isGenerating } = useImageGeneration();
@@ -114,20 +114,20 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
     });
   };
 
-  const handleGenerateImage = async (platform: string, adCopy: any) => {
+  const handleGenerateImage = async () => {
+    // Use Facebook ad copy for image generation if available, otherwise WhatsApp
+    const adCopy = adCopies.Facebook || adCopies.WhatsApp;
+    
     const result = await generateImage({
       adCopy,
       businessName: originalInputs.businessName,
       businessType: originalInputs.service,
-      platform,
+      platform: 'Universal', // Single image for all platforms
       originalInputs
     });
 
     if (result?.imageUrl) {
-      setGeneratedImages(prev => ({
-        ...prev,
-        [platform]: result.imageUrl
-      }));
+      setGeneratedImage(result.imageUrl);
     }
   };
 
@@ -169,88 +169,46 @@ export function AdCopyResults({ adCopies, remainingCredits, originalInputs, onRe
         </div>
 
           <div className="space-y-12">
+            {/* Generate Image Button */}
+            <div className="text-center mb-8">
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={handleGenerateImage}
+                disabled={isGenerating}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white border-none"
+              >
+                {isGenerating ? (
+                  <>
+                    <Sparkles className="w-4 h-4 mr-2 animate-spin" />
+                    Generating AI Image...
+                  </>
+                ) : (
+                  <>
+                    <ImageIcon className="w-4 h-4 mr-2" />
+                    Generate AI Image
+                  </>
+                )}
+              </Button>
+            </div>
+
             {/* Previews Section */}
             <div className="grid gap-12 lg:grid-cols-2 items-start">
               {adCopies.Facebook && (
                 <div className="flex justify-start">
-                  <div className="space-y-4 w-full">
-                    <FacebookAdPreview adCopy={adCopies.Facebook} />
-                    
-                    {/* Generated Image Display */}
-                    {generatedImages.Facebook && (
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-medium text-muted-foreground">Generated Image</h4>
-                        <div className="border rounded-lg overflow-hidden">
-                          <img 
-                            src={generatedImages.Facebook} 
-                            alt="Generated Facebook ad image"
-                            className="w-full h-auto"
-                          />
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Generate Image Button */}
-                    <Button
-                      variant="outline"
-                      onClick={() => handleGenerateImage('Facebook', adCopies.Facebook)}
-                      disabled={isGenerating}
-                      className="w-full"
-                    >
-                      {isGenerating ? (
-                        <>
-                          <Sparkles className="w-4 h-4 mr-2 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <ImageIcon className="w-4 h-4 mr-2" />
-                          Generate Image with AI
-                        </>
-                      )}
-                    </Button>
-                  </div>
+                  <FacebookAdPreview 
+                    adCopy={adCopies.Facebook} 
+                    businessName={originalInputs.businessName}
+                    imageUrl={generatedImage}
+                  />
                 </div>
               )}
               {adCopies.WhatsApp && (
                 <div className="flex justify-start">
-                  <div className="space-y-4 w-full">
-                    <WhatsAppAdPreview adCopy={adCopies.WhatsApp} />
-                    
-                    {/* Generated Image Display */}
-                    {generatedImages.WhatsApp && (
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-medium text-muted-foreground">Generated Image</h4>
-                        <div className="border rounded-lg overflow-hidden">
-                          <img 
-                            src={generatedImages.WhatsApp} 
-                            alt="Generated WhatsApp ad image"
-                            className="w-full h-auto"
-                          />
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Generate Image Button */}
-                    <Button
-                      variant="outline"
-                      onClick={() => handleGenerateImage('WhatsApp', adCopies.WhatsApp)}
-                      disabled={isGenerating}
-                      className="w-full"
-                    >
-                      {isGenerating ? (
-                        <>
-                          <Sparkles className="w-4 h-4 mr-2 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <ImageIcon className="w-4 h-4 mr-2" />
-                          Generate Image with AI
-                        </>
-                      )}
-                    </Button>
-                  </div>
+                  <WhatsAppAdPreview 
+                    adCopy={adCopies.WhatsApp} 
+                    businessName={originalInputs.businessName}
+                  />
                 </div>
               )}
             </div>

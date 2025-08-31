@@ -43,11 +43,12 @@ serve(async (req) => {
       language = 'English'
     } = originalInputs || {};
 
-    // Create enhanced prompts based on platform and user context
+    // Create universal image prompt that works for all platforms
     let imagePrompt = '';
     
-    if (platform === 'Facebook' && adCopy.headline && adCopy.primary_text) {
-      imagePrompt = `Create a highly realistic, professional Facebook advertisement image for ${businessName || 'a business'}, a ${service} business${location ? ` in ${location}` : ''}.
+    // Check if we have Facebook ad copy structure
+    if (adCopy.headline && adCopy.primary_text) {
+      imagePrompt = `Create a highly realistic, professional advertisement image for ${businessName || 'a business'}, a ${service} business${location ? ` in ${location}` : ''}.
 
 Advertisement Context:
 - Headline: "${adCopy.headline}"
@@ -59,6 +60,7 @@ Visual Style:
 - Ultra-realistic, high-resolution photography style (like DSLR ad shoot).
 - Natural lighting, vibrant colors, authentic everyday atmosphere.
 - Must feel like a real local photo, not stock or cartoonish.
+- Perfect for both Facebook and WhatsApp advertising.
 
 Scene Requirements:
 - Show a real-life setting${location ? ` in ${location}, with visual cues of the region (e.g., local shop design, street signs, cultural elements)` : ' with authentic local atmosphere'}.
@@ -70,57 +72,72 @@ ${offer ? `- Highlight the ${offer} visually in a natural way within the scene.`
 Mood & Colors:
 - ${tone === 'casual' ? 'Friendly and Approachable' : tone === 'professional' ? 'Clean and Trustworthy' : 'Exciting and Energetic'} based on tone.
 - Warm, inviting colors that look great on social media.
-- Composition perfect for Facebook ad format.
+- Composition suitable for both Facebook and WhatsApp formats.
 
 Restrictions:
 - No artificial text overlays in the image.
 - Avoid Western-style stock models. People should look like everyday locals${location ? ` in ${location}` : ''}.
 - Must look like a professionally shot ad campaign from a real local business.`;
 
-    } else if (platform === 'WhatsApp' && adCopy.message_text) {
-      imagePrompt = `Create a high-quality, professional WhatsApp business image for ${businessName || adCopy.business_name || 'a business'}.
+    } else if (adCopy.message_text) {
+      imagePrompt = `Create a highly realistic, professional advertisement image for ${businessName || adCopy.business_name || 'a business'}, a ${service} business.
 
-Business Message: "${adCopy.message_text}"
-- Service: ${service}
+Business Message Context: "${adCopy.message_text}"
 - Target Audience: ${targetAudience}
 - Special Offer: ${offer}
 - Location: ${location}
 - Communication Tone: ${tone}
 
-Visual Requirements:
-- Style: Trustworthy, personal, and professional for WhatsApp business
-- Mood: ${tone === 'casual' ? 'Friendly and conversational' : tone === 'professional' ? 'Reliable and trustworthy' : 'Approachable yet dynamic'}
-- Colors: ${tone === 'casual' ? 'Soft and warm' : tone === 'professional' ? 'Clean and professional' : 'Balanced and inviting'}
-- Include visual elements representing ${service}
-- Appeal to ${targetAudience} demographic
-${offer ? `- Subtle visual representation of: ${offer}` : ''}
-${location ? `- Include cultural/regional appropriateness for ${location}` : ''}
-- Perfect for WhatsApp business messaging
-- No text overlays - just visual representation
-- Professional photography with natural lighting`;
+Visual Style:
+- Ultra-realistic, high-resolution photography style (like DSLR ad shoot).
+- Natural lighting, vibrant colors, authentic everyday atmosphere.
+- Must feel like a real local photo, not stock or cartoonish.
+- Perfect for both Facebook and WhatsApp advertising.
+
+Scene Requirements:
+- Show a real-life setting${location ? ` in ${location}, with visual cues of the region` : ' with authentic local atmosphere'}.
+- Include people from the ${targetAudience} demographic naturally interacting with the ${service}.
+- Show them engaging with the service authentically.
+${location ? `- Subtle background details that make it feel rooted in ${location}.` : '- Authentic local business environment.'}
+${offer ? `- Highlight the ${offer} visually in a natural way within the scene.` : ''}
+
+Mood & Colors:
+- ${tone === 'casual' ? 'Friendly and Approachable' : tone === 'professional' ? 'Clean and Trustworthy' : 'Exciting and Energetic'} based on tone.
+- Warm, inviting colors that look great on social media.
+
+Restrictions:
+- No artificial text overlays in the image.
+- Avoid Western-style stock models. People should look like everyday locals${location ? ` in ${location}` : ''}.
+- Must look like a professionally shot ad campaign from a real local business.`;
 
     } else {
-      // Enhanced fallback for any ad copy format
+      // Fallback for other formats
       const textContent = typeof adCopy === 'string' ? adCopy : JSON.stringify(adCopy);
-      imagePrompt = `Create a high-quality, professional advertisement image for ${businessName || 'a business'}.
+      imagePrompt = `Create a highly realistic, professional advertisement image for ${businessName || 'a business'}, a ${service} business.
 
-Context:
-- Business: ${service} industry
+Advertisement Context: "${textContent.substring(0, 300)}"
 - Target Audience: ${targetAudience}
 - Special Offer: ${offer}
 - Location: ${location}
 - Tone: ${tone}
-- Ad Content: "${textContent.substring(0, 300)}"
 
-Visual Requirements:
-- Style: Modern, professional, and platform-appropriate
-- Mood: ${tone === 'casual' ? 'Approachable and friendly' : tone === 'professional' ? 'Clean and trustworthy' : 'Dynamic and engaging'}
-- Include industry-specific visual elements for ${service}
-- Appeal to ${targetAudience}
-${offer ? `- Visual representation of offer: ${offer}` : ''}
-${location ? `- Appropriate for ${location} market` : ''}
-- No text overlays - pure visual communication
-- Professional photography style with excellent composition`;
+Visual Style:
+- Ultra-realistic, high-resolution photography style.
+- Natural lighting, vibrant colors, authentic atmosphere.
+- Perfect for social media advertising.
+
+Scene Requirements:
+- Show a real-life setting with people from the ${targetAudience} demographic.
+- Authentic interaction with ${service}.
+${location ? `- Local elements for ${location}.` : ''}
+${offer ? `- Visual representation of: ${offer}.` : ''}
+
+Mood & Colors:
+- ${tone === 'casual' ? 'Friendly and Approachable' : tone === 'professional' ? 'Clean and Trustworthy' : 'Exciting and Energetic'}.
+
+Restrictions:
+- No text overlays.
+- Authentic local business photography style.`;
     }
 
     console.log('Generating image with prompt:', imagePrompt);

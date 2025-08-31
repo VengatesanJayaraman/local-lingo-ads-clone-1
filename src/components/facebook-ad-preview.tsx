@@ -13,9 +13,10 @@ interface FacebookAd {
 interface FacebookAdPreviewProps {
   adCopy: FacebookAd;
   businessName?: string;
+  imageUrl?: string;
 }
 
-export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: FacebookAdPreviewProps) {
+export function FacebookAdPreview({ adCopy, businessName = "Your Business", imageUrl }: FacebookAdPreviewProps) {
   const [copiedTexts, setCopiedTexts] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
@@ -93,14 +94,22 @@ export function FacebookAdPreview({ adCopy, businessName = "Your Business" }: Fa
           </p>
         </div>
 
-        {/* Image/Video Placeholder */}
+        {/* Image/Video */}
         <div className="bg-gray-100 h-48 flex items-center justify-center border-t border-b border-gray-100">
-          <div className="text-center">
-            <div className="w-12 h-12 bg-gray-300 rounded-lg flex items-center justify-center mx-auto mb-2">
-              <div className="w-6 h-6 bg-gray-400 rounded"></div>
+          {imageUrl ? (
+            <img 
+              src={imageUrl} 
+              alt="Facebook ad image"
+              className="w-full h-48 object-cover"
+            />
+          ) : (
+            <div className="text-center">
+              <div className="w-12 h-12 bg-gray-300 rounded-lg flex items-center justify-center mx-auto mb-2">
+                <div className="w-6 h-6 bg-gray-400 rounded"></div>
+              </div>
+              <p className="text-sm text-gray-500">Your ad image/video</p>
             </div>
-            <p className="text-sm text-gray-500">Your ad image/video</p>
-          </div>
+          )}
         </div>
 
         {/* Headline */}
