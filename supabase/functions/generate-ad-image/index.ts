@@ -72,13 +72,12 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-image-1',
+        model: 'dall-e-3',
         prompt: imagePrompt,
         n: 1,
         size: '1024x1024',
-        quality: 'high',
-        output_format: 'png',
-        background: 'auto'
+        quality: 'hd',
+        response_format: 'url'
       }),
     });
 
@@ -91,12 +90,12 @@ serve(async (req) => {
     const data = await response.json();
     console.log('Image generation response received');
 
-    // gpt-image-1 returns base64 directly
+    // DALL-E 3 returns URL directly
     const imageData = data.data[0];
     
     return new Response(
       JSON.stringify({ 
-        imageUrl: imageData.b64_json ? `data:image/png;base64,${imageData.b64_json}` : imageData.url,
+        imageUrl: imageData.url,
         prompt: imagePrompt 
       }),
       {
